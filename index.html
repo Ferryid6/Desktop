@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Space — Minimalist Dashboard</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Lora (Serif) & Inter (Sans-serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F6F4EF',
+            parchment: '#EFECE6',
+            earth: {
+              DEFAULT: '#7A5230',
+              hover: '#634125',
+              light: '#E9DFD3',
+            },
+            sage: {
+              DEFAULT: '#8B9474',
+              soft: '#A3AC8B',
+              pale: '#DCE0D3',
+            },
+            charcoal: '#2E2A25',
+            stoneMuted: '#7B746A',
+            borderWarm: '#E5DFD3',
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          borderRadius: {
+            card: '20px',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base styling & warm atmospheric background */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      color: #2E2A25;
+      background-color: #F6F4EF;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Translucent Japandi glassmorphism card */
+    .glass-card {
+      background: rgba(255, 253, 249, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid #E5DFD3;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -12px rgba(46, 42, 37, 0.06), 0 2px 6px rgba(46, 42, 37, 0.02);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    .glass-card:hover {
+      box-shadow: 0 14px 34px -12px rgba(46, 42, 37, 0.085), 0 2px 8px rgba(46, 42, 37, 0.03);
+    }
+
+    /* Lined paper notebook effect for Notes textarea */
+    .lined-paper {
+      background-color: rgba(255, 253, 249, 0.65);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        #E6DFD2 27px,
+        #E6DFD2 28px
+      );
+      background-attachment: local;
+      line-height: 28px;
+      padding: 4px 10px 10px 10px;
+      font-size: 0.875rem;
+      color: #2E2A25;
+      resize: none;
+    }
+
+    .lined-paper:focus {
+      outline: none;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D0C2;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #BFB5A3;
+    }
+
+    /* Custom checkbox styling */
+    .custom-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid #C6BCA9;
+      border-radius: 6px;
+      background-color: #FFFDF9;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .custom-check:hover {
+      border-color: #7A5230;
+    }
+
+    .custom-check:checked {
+      background-color: #7A5230;
+      border-color: #7A5230;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23FFFDF9' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 10.5 8 14.5 16 5.5'/%3E%3C/svg%3E");
+      background-size: 12px 12px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Background SVG wrapper fixed behind content */
+    .bg-art {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* Subtle fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 lg:p-6 flex items-stretch justify-center">
+
+  <!-- Artistic Warm Minimalist SVG Background -->
+  <div class="bg-art" aria-hidden="true">
+    <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- Soft warm cream sky gradient -->
+      <defs>
+        <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#F6F4EF" />
+          <stop offset="55%" stop-color="#EFECE6" />
+          <stop offset="100%" stop-color="#E8E4DA" />
+        </linearGradient>
+        <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#D7DACB" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#C6CCB7" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="hillMid" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#C2C8B2" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#ADB59B" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#A3AC8B" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#8B9474" stop-opacity="0.5" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1440" height="900" fill="url(#skyGrad)" />
+
+      <!-- Soft ambient sun halo -->
+      <circle cx="1160" cy="170" r="220" fill="#E9DFD3" opacity="0.32" />
+      <circle cx="240" cy="120" r="160" fill="#DCE0D3" opacity="0.28" />
+
+      <!-- Rolling sage & beige hills -->
+      <path d="M-40,680 Q280,580 620,660 T1240,610 Q1380,590 1480,640 L1480,920 L-40,920 Z" fill="url(#hillBack)" />
+      <path d="M-40,740 Q360,650 760,725 T1480,685 L1480,920 L-40,920 Z" fill="url(#hillMid)" />
+      <path d="M-40,810 Q280,750 640,815 T1480,775 L1480,920 L-40,920 Z" fill="url(#hillFront)" />
+
+      <!-- Minimalist botanical branch on left edge -->
+      <g stroke="#8E7963" stroke-width="1.4" fill="none" opacity="0.52" stroke-linecap="round">
+        <path d="M-10,650 Q45,530 32,370" />
+        <!-- Leaves -->
+        <path d="M18,575 Q-5,555 2,535 Q22,550 18,575 Z" fill="#A3AC8B" fill-opacity="0.35" />
+        <path d="M23,560 Q50,545 52,524 Q30,535 23,560 Z" fill="#8B9474" fill-opacity="0.3" />
+        <path d="M32,510 Q8,488 15,468 Q35,484 32,510 Z" fill="#A3AC8B" fill-opacity="0.38" />
+        <path d="M35,492 Q62,478 65,455 Q42,468 35,492 Z" fill="#8B9474" fill-opacity="0.28" />
+        <path d="M36,445 Q14,424 20,404 Q38,420 36,445 Z" fill="#A3AC8B" fill-opacity="0.35" />
+        <path d="M36,426 Q60,410 61,390 Q42,402 36,426 Z" fill="#8B9474" fill-opacity="0.3" />
+        <path d="M32,370 Q24,348 33,332 Q42,350 32,370 Z" fill="#A3AC8B" fill-opacity="0.4" />
+      </g>
+
+      <!-- Minimalist botanical sprig top-left -->
+      <g stroke="#8B9474" stroke-width="1.2" fill="none" opacity="0.35" stroke-linecap="round">
+        <path d="M-10,90 Q60,120 110,45" />
+        <path d="M40,94 Q32,70 46,60 Q54,78 40,94 Z" fill="#A3AC8B" fill-opacity="0.25" />
+        <path d="M72,82 Q88,68 98,80 Q82,92 72,82 Z" fill="#A3AC8B" fill-opacity="0.25" />
+      </g>
+
+      <!-- Minimalist subtle sprig bottom-right -->
+      <g stroke="#7A5230" stroke-width="1.2" fill="none" opacity="0.25" stroke-linecap="round">
+        <path d="M1455,830 Q1385,780 1365,690" />
+        <path d="M1398,778 Q1375,770 1372,750 Q1392,758 1398,778 Z" fill="#8B9474" fill-opacity="0.25" />
+        <path d="M1378,735 Q1402,722 1408,704 Q1386,714 1378,735 Z" fill="#8B9474" fill-opacity="0.25" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Toast / Status Notification (Never uses alert()) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div class="bg-charcoal text-cream text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
+      <span class="w-1.5 h-1.5 rounded-full bg-sage-soft"></span>
+      <span id="toast-msg">Saved</span>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Grid: 4 columns x 2 rows on Desktop -->
+  <main class="w-full max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch lg:min-h-[calc(100vh-3rem)]">
+
+    <!-- 1. HEADER CARD (Top row, spanning 3 columns on left) -->
+    <section class="glass-card md:col-span-2 lg:col-span-3 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-7">
+
+      <!-- Left Section: Greeting, Real-time Serif Clock, Date -->
+      <div class="flex-shrink-0 lg:w-[245px] lg:border-r lg:border-borderWarm/80 lg:pr-6">
+        <p id="greeting-text" class="text-[11px] font-semibold tracking-[0.14em] uppercase text-stoneMuted mb-1.5">
+          GOOD EVENING, FERRY
+        </p>
+        <div class="flex items-baseline gap-1 font-serif text-charcoal leading-none">
+          <span id="clock-hm" class="text-[46px] sm:text-[52px] font-medium tracking-tight">00:00</span>
+          <span id="clock-sec" class="text-[18px] sm:text-[20px] text-earth/85 font-normal">00</span>
+        </div>
+        <p id="date-text" class="text-[13px] text-stoneMuted mt-2 font-normal">
+          Monday, 21 December 2026
+        </p>
+      </div>
+
+      <!-- Middle Section: Daily Discipline Quote -->
+      <div class="flex-1 min-w-0 flex flex-col justify-center">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-semibold tracking-[0.16em] uppercase text-earth/90">
+            DAILY DISCIPLINE
+          </span>
+          <button
+            id="refresh-quote-btn"
+            type="button"
+            title="Ganti kutipan"
+            class="p-1.5 rounded-full text-stoneMuted hover:text-earth hover:bg-parchment/80 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+        </div>
+
+        <blockquote id="quote-text" class="font-serif text-[17px] sm:text-[19px] leading-snug text-charcoal mb-3">
+          “Kesabaran dan disiplin adalah pupuk bagi mimpi besar.”
+        </blockquote>
+
+        <div class="bg-parchment/80 rounded-xl px-3.5 py-2 border-l-[3px] border-earth flex items-start gap-2">
+          <p class="text-[12px] text-charcoal/90 leading-relaxed">
+            <span class="font-semibold text-earth">Today's small discipline:</span>
+            <span id="micro-habit-text">Rawat satu tujuan jangka panjang dengan satu aksi kecil hari ini.</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Section: At A Glance -->
+      <div class="flex-shrink-0 lg:w-[210px] lg:border-l lg:border-borderWarm/80 lg:pl-6 flex flex-col justify-center gap-2.5">
+        <div class="flex items-center justify-between mb-0.5">
+          <span class="text-[10px] font-semibold tracking-[0.16em] uppercase text-stoneMuted">
+            AT A GLANCE
+          </span>
+          <button
+            id="notif-perm-btn"
+            type="button"
+            title="Aktifkan notifikasi pengingat"
+            class="text-stoneMuted hover:text-earth p-1 rounded-full hover:bg-parchment transition-colors"
+          >
+            <svg id="notif-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tasks Glance -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-earth flex-shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Tasks</p>
+            <p id="glance-tasks" class="text-[12px] text-charcoal font-medium truncate mt-0.5">No tasks yet</p>
+          </div>
+        </div>
+
+        <!-- Next Up Glance -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-sage flex-shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Next Up</p>
+            <p id="glance-next" class="text-[12px] text-charcoal font-medium truncate mt-0.5">Nothing else today</p>
+          </div>
+        </div>
+
+        <!-- Events Glance -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-earth/80 flex-shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Event</p>
+            <p id="glance-events" class="text-[12px] text-charcoal font-medium truncate mt-0.5">No upcoming events</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CALENDAR & EVENT MANAGER CARD (Right column, spanning 2 rows on Desktop) -->
+    <aside class="glass-card md:col-span-2 lg:col-span-1 lg:row-span-2 p-5 flex flex-col justify-between gap-4 order-last lg:order-none">
+      <div>
+        <!-- Calendar Header -->
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="cal-month-title" class="font-serif text-[18px] font-medium text-charcoal">
+            December 2026
+          </h2>
+          <div class="flex items-center gap-1">
+            <button id="cal-prev-btn" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Bulan sebelumnya">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button id="cal-today-btn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium text-earth hover:bg-parchment transition-colors">
+              Today
+            </button>
+            <button id="cal-next-btn" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Bulan berikutnya">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Day names header (Mon-Sun) -->
+        <div class="grid grid-cols-7 text-center mb-1.5">
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Mon</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Tue</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Wed</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Thu</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Fri</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Sat</span>
+          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Sun</span>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div id="cal-grid" class="grid grid-cols-7 gap-y-1 text-center mb-4"></div>
+
+        <!-- Category Legend Pills -->
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-3 border-b border-borderWarm/80 mb-3" id="category-legend"></div>
+
+        <!-- Add Event Form -->
+        <form id="event-form" class="space-y-2.5">
+          <input
+            id="event-name-input"
+            type="text"
+            placeholder="Event name..."
+            class="w-full px-3 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth transition-colors placeholder:text-stoneMuted/70"
+            required
+          />
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="event-start-input" class="block text-[9px] font-semibold uppercase tracking-wider text-stoneMuted mb-1 ml-0.5">Start</label>
+              <input
+                id="event-start-input"
+                type="date"
+                class="w-full px-2 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+              />
+            </div>
+            <div>
+              <label for="event-end-input" class="block text-[9px] font-semibold uppercase tracking-wider text-stoneMuted mb-1 ml-0.5">End</label>
+              <input
+                id="event-end-input"
+                type="date"
+                class="w-full px-2 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+              />
+            </div>
+          </div>
+
+          <p class="text-[10px] text-stoneMuted italic">
+            Click a date on the calendar to set the start date.
+          </p>
+
+          <div class="flex items-center gap-2">
+            <select
+              id="event-cat-select"
+              class="flex-1 px-2.5 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+            >
+              <option value="Event">Event</option>
+              <option value="Business">Business</option>
+              <option value="Project">Project</option>
+              <option value="Field Work">Field Work</option>
+              <option value="Content">Content</option>
+            </select>
+            <button
+              type="submit"
+              class="px-4 py-2 bg-earth hover:bg-earth-hover text-cream text-[12px] font-medium rounded-xl transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+            >
+              Add event
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Selected Day Events List -->
+      <div class="pt-3 border-t border-borderWarm/80 flex-1 min-h-[110px] max-h-[190px] flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span id="selected-events-heading" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stoneMuted">
+            TODAY
+          </span>
+          <span id="selected-events-date-label" class="text-[10px] text-stoneMuted"></span>
+        </div>
+        <div id="selected-events-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
+      </div>
+    </aside>
+
+    <!-- 2. TO-DO CARD (Bottom row, column 1) -->
+    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+          <h2 class="font-serif text-[18px] font-medium text-charcoal">To-Do</h2>
+        </div>
+        <span id="todo-badge" class="w-6 h-6 rounded-full bg-parchment text-stoneMuted text-[11px] font-medium flex items-center justify-center">
+          0
+        </span>
+      </div>
+
+      <!-- Add Task Form -->
+      <form id="todo-form" class="flex items-center gap-2 mb-4">
+        <input
+          id="todo-input"
+          type="text"
+          placeholder="Add a task, press Enter..."
+          class="flex-1 px-3.5 py-2 text-[13px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth transition-colors placeholder:text-stoneMuted/70"
+        />
+        <button
+          type="submit"
+          title="Tambah tugas"
+          class="w-9 h-9 rounded-full bg-earth hover:bg-earth-hover text-cream flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </form>
+
+      <!-- Task List -->
+      <ul id="todo-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></ul>
+
+      <!-- Footer -->
+      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+        <span id="todo-counter">0 done · 0 to go</span>
+        <button
+          id="todo-clear-btn"
+          type="button"
+          class="hover:text-earth font-medium transition-colors cursor-pointer"
+        >
+          Clear done
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. SCHEDULE / TIME-BLOCKING CARD (Bottom row, column 2) -->
+    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
+      <!-- Header with Date Navigation -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-earth/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <h2 class="font-serif text-[18px] font-medium text-charcoal">Schedule</h2>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="sched-prev-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Hari sebelumnya">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <button id="sched-today-btn" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-earth hover:bg-parchment transition-colors">
+            Today
+          </button>
+          <button id="sched-next-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Hari berikutnya">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Schedule Form -->
+      <form id="schedule-form" class="space-y-2 mb-4">
+        <div class="flex items-center gap-2">
+          <input
+            id="sched-time-input"
+            type="time"
+            value="09:00"
+            class="w-[98px] px-2.5 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+            required
+          />
+          <input
+            id="sched-activity-input"
+            type="text"
+            placeholder="Activity..."
+            class="flex-1 min-w-0 px-3 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth placeholder:text-stoneMuted/70"
+            required
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <select
+            id="sched-repeat-select"
+            class="flex-1 px-2.5 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+          >
+            <option value="Once">Once</option>
+            <option value="Daily">Daily</option>
+          </select>
+
+          <select
+            id="sched-reminder-select"
+            class="flex-1 px-2.5 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+          >
+            <option value="0">None</option>
+            <option value="5" selected>5 min before</option>
+            <option value="10">10 min before</option>
+            <option value="15">15 min before</option>
+          </select>
+
+          <button
+            type="submit"
+            title="Tambah jadwal"
+            class="w-9 h-9 rounded-full bg-earth hover:bg-earth-hover text-cream flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-sm"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- Schedule List -->
+      <div id="schedule-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+
+      <!-- Footer -->
+      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+        <span id="sched-date-label">Today</span>
+        <span id="sched-count-label">0 activities</span>
+      </div>
+    </section>
+
+    <!-- 4. NOTES & SUMMARY CARD (Bottom row, column 3) -->
+    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <h2 class="font-serif text-[18px] font-medium text-charcoal">Notes &amp; Summary</h2>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button
+            id="note-add-tab-btn"
+            type="button"
+            title="Buat tab catatan baru"
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-earth hover:bg-parchment transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
+          <button
+            id="note-del-tab-btn"
+            type="button"
+            title="Hapus tab aktif"
+            class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-red-700 hover:bg-parchment transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-Tab Bar -->
+      <div id="note-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-borderWarm/60"></div>
+
+      <!-- Editable Tab Title -->
+      <input
+        id="note-title-input"
+        type="text"
+        placeholder="Note title..."
+        class="font-serif text-[15px] font-medium text-charcoal bg-transparent border-none focus:outline-none mb-2 px-1"
+      />
+
+      <!-- Lined Paper Textarea -->
+      <div class="flex-1 rounded-xl border border-borderWarm/80 overflow-hidden flex">
+        <textarea
+          id="note-textarea"
+          placeholder="Write summaries, key points, ideas..."
+          class="lined-paper w-full h-full flex-1"
+        ></textarea>
+      </div>
+
+      <!-- Footer -->
+      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+        <span id="note-word-count">0 words</span>
+        <span id="note-edited-time">Edited —</span>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * CONSTANTS & SAMPLE DATA
+       * ===================================================================== */
+      const STORAGE_KEY = 'japandi_dashboard_state_v1';
+
+      const QUOTES = [
+        {
+          quote: '“Kesabaran dan disiplin adalah pupuk bagi mimpi besar.”',
+          habit: 'Rawat satu tujuan jangka panjang dengan satu aksi kecil hari ini.',
+        },
+        {
+          quote: '“Konsistensi kecil yang dilakukan setiap hari mengalahkan ambisi besar yang hanya sesekali.”',
+          habit: 'Selesaikan satu tugas paling penting sebelum membuka media sosial.',
+        },
+        {
+          quote: '“Ketenangan pikiran lahir dari hal-hal yang tertata dengan sederhana.”',
+          habit: 'Rapikan meja kerja selama 3 menit sebelum mengakhiri hari.',
+        },
+        {
+          quote: '“Tidak perlu terburu-buru, yang terpenting adalah arah dan langkah yang terus berjalan.”',
+          habit: 'Tulis tiga hal yang sudah berjalan baik hari ini.',
+        },
+        {
+          quote: '“Fokus adalah seni mengatakan tidak pada seribu hal baik lainnya.”',
+          habit: 'Matikan notifikasi selama 45 menit untuk satu sesi kerja mendalam.',
+        },
+        {
+          quote: '“Hari yang baik dimulai dari malam sebelumnya yang tenang dan terencana.”',
+          habit: 'Tentukan satu prioritas utama untuk esok hari.',
+        },
+      ];
+
+      const EVENT_CATEGORIES = {
+        Event: '#7A5230',
+        Business: '#8B9474',
+        Project: '#6A7F8A',
+        'Field Work': '#B38B59',
+        Content: '#9A6F62',
+      };
+
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ];
+      const MONTH_SHORT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      ];
+      const DAY_NAMES = [
+        'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+      ];
+
+      /* Helper: format Date object to YYYY-MM-DD (local time) */
+      function toDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /* Helper: parse YYYY-MM-DD to local Date */
+      function fromDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      /* Helper: format timestamp for edited note */
+      function formatEditedTimestamp(iso) {
+        if (!iso) return 'Not edited yet';
+        const d = new Date(iso);
+        const day = d.getDate();
+        const mon = MONTH_SHORT[d.getMonth()];
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `Edited ${day} ${mon}, ${hh}:${mm}`;
+      }
+
+      /* Helper: show gentle toast notification */
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toast-msg');
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      /* =====================================================================
+       * STATE INITIALIZATION & PERSISTENCE
+       * ===================================================================== */
+      const todayKey = toDateKey(new Date());
+
+      const defaultState = {
+        quoteIndex: 0,
+        todos: [
+          { id: 't1', text: 'Review prioritas minggu ini', done: false },
+          { id: 't2', text: 'Minum air putih & stretching ringan', done: true },
+        ],
+        schedules: [
+          {
+            id: 's1',
+            date: todayKey,
+            time: '09:00',
+            activity: 'Morning deep work session',
+            repeat: 'Daily',
+            reminder: 5,
+          },
+          {
+            id: 's2',
+            date: todayKey,
+            time: '16:30',
+            activity: 'Wrap-up & evaluasi singkat',
+            repeat: 'Daily',
+            reminder: 10,
+          },
+        ],
+        notes: [
+          {
+            id: 'n1',
+            title: 'Quick Notes',
+            content: '',
+            updatedAt: new Date().toISOString(),
+          },
+        ],
+        activeNoteId: 'n1',
+        events: [
+          {
+            id: 'e1',
+            name: 'Weekly Planning',
+            start: todayKey,
+            end: todayKey,
+            category: 'Project',
+          },
+        ],
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState,
+            ...parsed,
+            todos: Array.isArray(parsed.todos) ? parsed.todos : [],
+            schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
+            notes: Array.isArray(parsed.notes) && parsed.notes.length
+              ? parsed.notes
+              : defaultState.notes,
+            events: Array.isArray(parsed.events) ? parsed.events : [],
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      let state = loadState();
+      let selectedCalDate = new Date();
+      let viewCalYear = selectedCalDate.getFullYear();
+      let viewCalMonth = selectedCalDate.getMonth();
+      let selectedSchedDate = new Date();
+      let notifiedIdsToday = new Set();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+        }
+      }
+
+      /* =====================================================================
+       * 1. CLOCK, GREETING & QUOTE
+       * ===================================================================== */
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+
+        document.getElementById('clock-hm').textContent = `${hh}:${mm}`;
+        document.getElementById('clock-sec').textContent = ss;
+
+        const hour = now.getHours();
+        let greeting = 'GOOD EVENING, FERRY';
+        if (hour >= 4 && hour < 12) greeting = 'GOOD MORNING, FERRY';
+        else if (hour >= 12 && hour < 17) greeting = 'GOOD AFTERNOON, FERRY';
+        document.getElementById('greeting-text').textContent = greeting;
+
+        const dayName = DAY_NAMES[now.getDay()];
+        const dateStr = `${dayName}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+        document.getElementById('date-text').textContent = dateStr;
+
+        checkScheduleReminders(now);
+      }
+
+      function renderQuote() {
+        const idx = state.quoteIndex % QUOTES.length;
+        const item = QUOTES[idx];
+        document.getElementById('quote-text').textContent = item.quote;
+        document.getElementById('micro-habit-text').textContent = item.habit;
+      }
+
+      document.getElementById('refresh-quote-btn').addEventListener('click', () => {
+        state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+        saveState();
+        renderQuote();
+      });
+
+      /* =====================================================================
+       * AT A GLANCE SUMMARY
+       * ===================================================================== */
+      function renderGlance() {
+        // Tasks remaining
+        const pending = state.todos.filter((t) => !t.done).length;
+        const glanceTasks = document.getElementById('glance-tasks');
+        if (state.todos.length === 0) glanceTasks.textContent = 'No tasks yet';
+        else if (pending === 0) glanceTasks.textContent = 'All caught up!';
+        else glanceTasks.textContent = `${pending} task${pending > 1 ? 's' : ''} left`;
+
+        // Next up scheduled activity today
+        const now = new Date();
+        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const nowKey = toDateKey(now);
+
+        const todaysScheds = state.schedules
+          .filter((s) => s.repeat === 'Daily' || s.date === nowKey)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        const upcomingSched = todaysScheds.find((s) => {
+          const [sh, sm] = s.time.split(':').map(Number);
+          return sh * 60 + sm >= nowMinutes;
+        });
+
+        const glanceNext = document.getElementById('glance-next');
+        if (upcomingSched) {
+          glanceNext.textContent = `${upcomingSched.time} · ${upcomingSched.activity}`;
+        } else {
+          glanceNext.textContent = 'Nothing else today';
+        }
+
+        // Upcoming Events (from today onward)
+        const upcomingEvents = state.events.filter((e) => (e.end || e.start) >= nowKey);
+        const glanceEvents = document.getElementById('glance-events');
+        if (upcomingEvents.length === 0) {
+          glanceEvents.textContent = 'No upcoming events';
+        } else {
+          glanceEvents.textContent = `${upcomingEvents.length} upcoming event${upcomingEvents.length > 1 ? 's' : ''}`;
+        }
+      }
+
+      /* =====================================================================
+       * 2. TO-DO LIST
+       * ===================================================================== */
+      function renderTodos() {
+        const listEl = document.getElementById('todo-list');
+        const badgeEl = document.getElementById('todo-badge');
+        const counterEl = document.getElementById('todo-counter');
+
+        const doneCount = state.todos.filter((t) => t.done).length;
+        const leftCount = state.todos.length - doneCount;
+
+        badgeEl.textContent = leftCount;
+        counterEl.textContent = `${doneCount} done · ${leftCount} to go`;
+
+        if (state.todos.length === 0) {
+          listEl.innerHTML = `<li class="text-[12px] text-stoneMuted italic py-4 text-center">All clear. Add your first task above.</li>`;
+          renderGlance();
+          return;
+        }
+
+        listEl.innerHTML = state.todos
+          .map(
+            (todo) => `
+          <li class="group flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-parchment/70 transition-colors animate-fade">
+            <input
+              type="checkbox"
+              class="custom-check mt-0.5"
+              data-todo-id="${todo.id}"
+              ${todo.done ? 'checked' : ''}
+            />
+            <span class="flex-1 text-[13px] leading-snug break-words ${todo.done ? 'line-through text-stoneMuted/75' : 'text-charcoal'}">
+              ${escapeHtml(todo.text)}
+            </span>
+            <button
+              type="button"
+              data-delete-todo="${todo.id}"
+              title="Hapus tugas"
+              class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-0.5 transition-opacity cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </li>
+        `
+          )
+          .join('');
+
+        renderGlance();
+      }
+
+      document.getElementById('todo-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('todo-input');
+        const text = input.value.trim();
+        if (!text) return;
+        state.todos.unshift({
+          id: 't_' + Date.now(),
+          text,
+          done: false,
+        });
+        input.value = '';
+        saveState();
+        renderTodos();
+      });
+
+      document.getElementById('todo-list').addEventListener('change', (e) => {
+        const id = e.target.getAttribute('data-todo-id');
+        if (!id) return;
+        const todo = state.todos.find((t) => t.id === id);
+        if (todo) {
+          todo.done = e.target.checked;
+          saveState();
+          renderTodos();
+        }
+      });
+
+      document.getElementById('todo-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-todo]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-todo');
+        state.todos = state.todos.filter((t) => t.id !== id);
+        saveState();
+        renderTodos();
+      });
+
+      document.getElementById('todo-clear-btn').addEventListener('click', () => {
+        const before = state.todos.length;
+        state.todos = state.todos.filter((t) => !t.done);
+        if (state.todos.length !== before) {
+          saveState();
+          renderTodos();
+          showToast('Completed tasks cleared');
+        }
+      });
+
+      /* =====================================================================
+       * 3. SCHEDULE / TIME-BLOCKING
+       * ===================================================================== */
+      function renderSchedules() {
+        const key = toDateKey(selectedSchedDate);
+        const isToday = key === toDateKey(new Date());
+
+        const dateLabel = isToday
+          ? 'Today'
+          : `${selectedSchedDate.getDate()} ${MONTH_SHORT[selectedSchedDate.getMonth()]} ${selectedSchedDate.getFullYear()}`;
+        document.getElementById('sched-date-label').textContent = dateLabel;
+
+        const items = state.schedules
+          .filter((s) => s.repeat === 'Daily' || s.date === key)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        document.getElementById('sched-count-label').textContent = `${items.length} activit${items.length === 1 ? 'y' : 'ies'}`;
+
+        const listEl = document.getElementById('schedule-list');
+        if (items.length === 0) {
+          listEl.innerHTML = `<p class="text-[12px] text-stoneMuted italic py-6 text-center">No activities planned for this day.</p>`;
+          renderGlance();
+          return;
+        }
+
+        listEl.innerHTML = items
+          .map(
+            (item) => `
+          <div class="group flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 hover:bg-parchment border border-transparent hover:border-borderWarm transition-all animate-fade">
+            <span class="font-serif text-[13px] font-semibold text-earth w-12 flex-shrink-0">
+              ${escapeHtml(item.time)}
+            </span>
+            <div class="flex-1 min-w-0">
+              <p class="text-[13px] text-charcoal font-medium truncate">${escapeHtml(item.activity)}</p>
+              <p class="text-[10px] text-stoneMuted">
+                ${item.repeat}${item.reminder > 0 ? ` · ${item.reminder}m before` : ''}
+              </p>
+            </div>
+            <button
+              type="button"
+              data-delete-sched="${item.id}"
+              title="Hapus jadwal"
+              class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-1 transition-opacity cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        `
+          )
+          .join('');
+
+        renderGlance();
+      }
+
+      document.getElementById('schedule-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const time = document.getElementById('sched-time-input').value;
+        const activityInput = document.getElementById('sched-activity-input');
+        const activity = activityInput.value.trim();
+        const repeat = document.getElementById('sched-repeat-select').value;
+        const reminder = Number(document.getElementById('sched-reminder-select').value);
+
+        if (!time || !activity) return;
+
+        state.schedules.push({
+          id: 's_' + Date.now(),
+          date: toDateKey(selectedSchedDate),
+          time,
+          activity,
+          repeat,
+          reminder,
+        });
+
+        activityInput.value = '';
+        saveState();
+        renderSchedules();
+        showToast('Schedule added');
+      });
+
+      document.getElementById('schedule-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-sched]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-sched');
+        state.schedules = state.schedules.filter((s) => s.id !== id);
+        saveState();
+        renderSchedules();
+      });
+
+      document.getElementById('sched-prev-btn').addEventListener('click', () => {
+        selectedSchedDate.setDate(selectedSchedDate.getDate() - 1);
+        renderSchedules();
+      });
+
+      document.getElementById('sched-next-btn').addEventListener('click', () => {
+        selectedSchedDate.setDate(selectedSchedDate.getDate() + 1);
+        renderSchedules();
+      });
+
+      document.getElementById('sched-today-btn').addEventListener('click', () => {
+        selectedSchedDate = new Date();
+        renderSchedules();
+      });
+
+      /* Browser Notifications API for Schedule Reminders */
+      document.getElementById('notif-perm-btn').addEventListener('click', () => {
+        if (!('Notification' in window)) {
+          showToast('Browser does not support notifications');
+          return;
+        }
+        Notification.requestPermission().then((perm) => {
+          if (perm === 'granted') {
+            showToast('Schedule reminders enabled');
+            document.getElementById('notif-icon').classList.add('text-earth');
+          } else {
+            showToast('Notifications blocked by browser');
+          }
+        });
+      });
+
+      function checkScheduleReminders(now) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+        const nowKey = toDateKey(now);
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+
+        state.schedules.forEach((s) => {
+          if (!s.reminder || s.reminder <= 0) return;
+          if (s.repeat !== 'Daily' && s.date !== nowKey) return;
+          const [sh, sm] = s.time.split(':').map(Number);
+          const triggerMin = sh * 60 + sm - s.reminder;
+          const notifKey = `${nowKey}_${s.id}`;
+          if (nowMin === triggerMin && !notifiedIdsToday.has(notifKey)) {
+            notifiedIdsToday.add(notifKey);
+            new Notification('Upcoming Schedule', {
+              body: `${s.activity} at ${s.time} (in ${s.reminder} min)`,
+            });
+          }
+        });
+      }
+
+      /* =====================================================================
+       * 4. NOTES & SUMMARY (MULTI-TAB LINED PAPER)
+       * ===================================================================== */
+      function getActiveNote() {
+        let note = state.notes.find((n) => n.id === state.activeNoteId);
+        if (!note) {
+          note = state.notes[0];
+          state.activeNoteId = note.id;
+        }
+        return note;
+      }
+
+      function updateNoteStats(text) {
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        document.getElementById('note-word-count').textContent = `${words} word${words === 1 ? '' : 's'}`;
+      }
+
+      function renderNotes() {
+        const tabsBar = document.getElementById('note-tabs-bar');
+        const activeNote = getActiveNote();
+
+        tabsBar.innerHTML = state.notes
+          .map((n) => {
+            const isActive = n.id === activeNote.id;
+            return `
+            <button
+              type="button"
+              data-note-tab="${n.id}"
+              class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                isActive
+                  ? 'bg-earth/12 text-earth border border-earth/30'
+                  : 'text-stoneMuted hover:bg-parchment hover:text-charcoal border border-transparent'
+              }"
+            >
+              ${escapeHtml(n.title || 'Untitled')}
+            </button>
+          `;
+          })
+          .join('');
+
+        document.getElementById('note-title-input').value = activeNote.title;
+        document.getElementById('note-textarea').value = activeNote.content;
+        updateNoteStats(activeNote.content);
+        document.getElementById('note-edited-time').textContent = formatEditedTimestamp(activeNote.updatedAt);
+      }
+
+      document.getElementById('note-tabs-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-note-tab]');
+        if (!btn) return;
+        state.activeNoteId = btn.getAttribute('data-note-tab');
+        saveState();
+        renderNotes();
+      });
+
+      document.getElementById('note-add-tab-btn').addEventListener('click', () => {
+        const newId = 'n_' + Date.now();
+        const newNote = {
+          id: newId,
+          title: `Note ${state.notes.length + 1}`,
+          content: '',
+          updatedAt: new Date().toISOString(),
+        };
+        state.notes.push(newNote);
+        state.activeNoteId = newId;
+        saveState();
+        renderNotes();
+        document.getElementById('note-title-input').focus();
+      });
+
+      document.getElementById('note-del-tab-btn').addEventListener('click', () => {
+        if (state.notes.length <= 1) {
+          // Clear instead of deleting the last remaining note
+          const note = getActiveNote();
+          note.content = '';
+          note.updatedAt = new Date().toISOString();
+          saveState();
+          renderNotes();
+          showToast('Note cleared');
+          return;
+        }
+        state.notes = state.notes.filter((n) => n.id !== state.activeNoteId);
+        state.activeNoteId = state.notes[0].id;
+        saveState();
+        renderNotes();
+        showToast('Note tab deleted');
+      });
+
+      document.getElementById('note-title-input').addEventListener('input', (e) => {
+        const note = getActiveNote();
+        note.title = e.target.value;
+        note.updatedAt = new Date().toISOString();
+        saveState();
+        // Update active tab pill text softly without losing input focus
+        const activeTabBtn = document.querySelector(`[data-note-tab="${note.id}"]`);
+        if (activeTabBtn) activeTabBtn.textContent = note.title || 'Untitled';
+        document.getElementById('note-edited-time').textContent = formatEditedTimestamp(note.updatedAt);
+      });
+
+      document.getElementById('note-textarea').addEventListener('input', (e) => {
+        const note = getActiveNote();
+        note.content = e.target.value;
+        note.updatedAt = new Date().toISOString();
+        updateNoteStats(note.content);
+        document.getElementById('note-edited-time').textContent = formatEditedTimestamp(note.updatedAt);
+        saveState();
+      });
+
+      /* =====================================================================
+       * 5. CALENDAR & EVENT MANAGER
+       * ===================================================================== */
+      function renderCategoryLegend() {
+        const container = document.getElementById('category-legend');
+        container.innerHTML = Object.entries(EVENT_CATEGORIES)
+          .map(
+            ([name, color]) => `
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-medium text-stoneMuted">
+            <span class="w-2 h-2 rounded-full" style="background-color:${color}"></span>
+            ${name}
+          </span>
+        `
+          )
+          .join('');
+      }
+
+      function eventsOnDate(dateKey) {
+        return state.events.filter((ev) => {
+          const start = ev.start || dateKey;
+          const end = ev.end || start;
+          return dateKey >= start && dateKey <= end;
+        });
+      }
+
+      function renderCalendar() {
+        document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[viewCalMonth]} ${viewCalYear}`;
+
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = '';
+
+        // Monday-first offset
+        const firstDayOfMonth = new Date(viewCalYear, viewCalMonth, 1);
+        const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+        const daysInMonth = new Date(viewCalYear, viewCalMonth + 1, 0).getDate();
+        const daysInPrevMonth = new Date(viewCalYear, viewCalMonth, 0).getDate();
+
+        const todayStr = toDateKey(new Date());
+        const selectedStr = toDateKey(selectedCalDate);
+
+        // Total 42 cells (6 rows x 7 cols) for stable layout
+        for (let i = 0; i < 42; i++) {
+          let cellDate;
+          let isCurrentMonth = true;
+
+          if (i < startOffset) {
+            cellDate = new Date(viewCalYear, viewCalMonth - 1, daysInPrevMonth - startOffset + i + 1);
+            isCurrentMonth = false;
+          } else if (i >= startOffset + daysInMonth) {
+            cellDate = new Date(viewCalYear, viewCalMonth + 1, i - startOffset - daysInMonth + 1);
+            isCurrentMonth = false;
+          } else {
+            cellDate = new Date(viewCalYear, viewCalMonth, i - startOffset + 1);
+          }
+
+          const key = toDateKey(cellDate);
+          const isToday = key === todayStr;
+          const isSelected = key === selectedStr;
+          const dayEvents = eventsOnDate(key);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `relative mx-auto w-8 h-8 rounded-xl text-[12px] flex flex-col items-center justify-center transition-all cursor-pointer ${
+            isSelected
+              ? 'bg-earth text-cream font-semibold shadow-sm'
+              : isToday
+              ? 'bg-parchment text-earth font-semibold border border-earth/35'
+              : isCurrentMonth
+              ? 'text-charcoal hover:bg-parchment/80'
+              : 'text-stoneMuted/45 hover:bg-parchment/40'
+          }`;
+
+          const numSpan = document.createElement('span');
+          numSpan.textContent = cellDate.getDate();
+          btn.appendChild(numSpan);
+
+          // Category indicator dots
+          if (dayEvents.length > 0) {
+            const dotsWrap = document.createElement('span');
+            dotsWrap.className = 'flex items-center gap-[2px] mt-[1px] absolute bottom-[3px]';
+            dayEvents.slice(0, 3).forEach((ev) => {
+              const dot = document.createElement('span');
+              dot.className = 'w-1 h-1 rounded-full';
+              dot.style.backgroundColor = isSelected ? '#F6F4EF' : (EVENT_CATEGORIES[ev.category] || '#7A5230');
+              dotsWrap.appendChild(dot);
+            });
+            btn.appendChild(dotsWrap);
+          }
+
+          btn.addEventListener('click', () => {
+            selectedCalDate = cellDate;
+            if (!isCurrentMonth) {
+              viewCalYear = cellDate.getFullYear();
+              viewCalMonth = cellDate.getMonth();
+            }
+            const formatted = toDateKey(selectedCalDate);
+            document.getElementById('event-start-input').value = formatted;
+            document.getElementById('event-end-input').value = formatted;
+            renderCalendar();
+            renderSelectedEvents();
+          });
+
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderSelectedEvents() {
+        const key = toDateKey(selectedCalDate);
+        const isToday = key === toDateKey(new Date());
+        document.getElementById('selected-events-heading').textContent = isToday ? 'TODAY' : 'SELECTED DAY';
+        document.getElementById('selected-events-date-label').textContent = `${selectedCalDate.getDate()} ${MONTH_SHORT[selectedCalDate.getMonth()]}`;
+
+        const items = eventsOnDate(key);
+        const container = document.getElementById('selected-events-list');
+
+        if (items.length === 0) {
+          container.innerHTML = `<p class="text-[11px] text-stoneMuted italic py-2">No events on this day.</p>`;
+          renderGlance();
+          return;
+        }
+
+        container.innerHTML = items
+          .map((ev) => {
+            const color = EVENT_CATEGORIES[ev.category] || '#7A5230';
+            return `
+            <div class="group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-parchment/60 hover:bg-parchment transition-colors animate-fade">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color:${color}"></span>
+                <div class="min-w-0">
+                  <p class="text-[12px] text-charcoal font-medium truncate">${escapeHtml(ev.name)}</p>
+                  <p class="text-[10px] text-stoneMuted">${ev.category}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                data-delete-event="${ev.id}"
+                title="Hapus event"
+                class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-0.5 transition-opacity cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          `;
+          })
+          .join('');
+
+        renderGlance();
+      }
+
+      document.getElementById('event-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('event-name-input');
+        const name = nameInput.value.trim();
+        const start = document.getElementById('event-start-input').value || toDateKey(selectedCalDate);
+        let end = document.getElementById('event-end-input').value || start;
+        const category = document.getElementById('event-cat-select').value;
+
+        if (!name) return;
+        if (end < start) end = start;
+
+        state.events.push({
+          id: 'e_' + Date.now(),
+          name,
+          start,
+          end,
+          category,
+        });
+
+        nameInput.value = '';
+        saveState();
+        renderCalendar();
+        renderSelectedEvents();
+        showToast('Event added');
+      });
+
+      document.getElementById('selected-events-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-delete-event]');
+        if (!btn) return;
+        const id = btn.getAttribute('data-delete-event');
+        state.events = state.events.filter((ev) => ev.id !== id);
+        saveState();
+        renderCalendar();
+        renderSelectedEvents();
+      });
+
+      document.getElementById('cal-prev-btn').addEventListener('click', () => {
+        viewCalMonth -= 1;
+        if (viewCalMonth < 0) {
+          viewCalMonth = 11;
+          viewCalYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-next-btn').addEventListener('click', () => {
+        viewCalMonth += 1;
+        if (viewCalMonth > 11) {
+          viewCalMonth = 0;
+          viewCalYear += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-today-btn').addEventListener('click', () => {
+        selectedCalDate = new Date();
+        viewCalYear = selectedCalDate.getFullYear();
+        viewCalMonth = selectedCalDate.getMonth();
+        const formatted = toDateKey(selectedCalDate);
+        document.getElementById('event-start-input').value = formatted;
+        document.getElementById('event-end-input').value = formatted;
+        renderCalendar();
+        renderSelectedEvents();
+      });
+
+      /* Escape HTML to prevent XSS in dynamic strings */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =====================================================================
+       * BOOTSTRAP
+       * ===================================================================== */
+      function init() {
+        const initDate = toDateKey(selectedCalDate);
+        document.getElementById('event-start-input').value = initDate;
+        document.getElementById('event-end-input').value = initDate;
+
+        renderCategoryLegend();
+        renderQuote();
+        renderTodos();
+        renderSchedules();
+        renderNotes();
+        renderCalendar();
+        renderSelectedEvents();
+        updateClock();
+
+        setInterval(updateClock, 1000);
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

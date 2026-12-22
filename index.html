@@ -1,48 +1,47 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Daily Space — Minimalist Dashboard</title>
+  <title>Studio Desk — Dark Architectural Dashboard</title>
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Lora (Serif) & Inter (Sans-serif) -->
+  <!-- Google Fonts: Inter, Lora (Serif for quotes), JetBrains Mono (Technical/Drafting metadata) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
     rel="stylesheet"
   />
 
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            cream: '#F6F4EF',
-            parchment: '#EFECE6',
-            earth: {
-              DEFAULT: '#7A5230',
-              hover: '#634125',
-              light: '#E9DFD3',
+            obsidian: '#0C0D0F',
+            surface: '#121316',
+            panel: '#141518',
+            alabaster: '#ECEAE4',
+            ash: '#8E8B84',
+            brass: {
+              DEFAULT: '#C49A6C',
+              hover: '#A87D51',
+              soft: 'rgba(196, 154, 108, 0.14)',
             },
-            sage: {
-              DEFAULT: '#8B9474',
-              soft: '#A3AC8B',
-              pale: '#DCE0D3',
+            blueprint: {
+              DEFAULT: '#5B8C99',
+              soft: 'rgba(91, 140, 153, 0.15)',
             },
-            charcoal: '#2E2A25',
-            stoneMuted: '#7B746A',
-            borderWarm: '#E5DFD3',
+            hairline: 'rgba(255, 255, 255, 0.09)',
           },
           fontFamily: {
-            serif: ['Lora', 'Georgia', 'serif'],
             sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          borderRadius: {
-            card: '20px',
+            serif: ['Lora', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
         },
       },
@@ -50,7 +49,6 @@
   </script>
 
   <style>
-    /* Base styling & warm atmospheric background */
     * {
       box-sizing: border-box;
     }
@@ -59,220 +57,233 @@
       margin: 0;
       padding: 0;
       font-family: 'Inter', sans-serif;
-      color: #2E2A25;
-      background-color: #F6F4EF;
+      color: #ECEAE4;
+      background-color: #0C0D0F;
+      color-scheme: dark;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+      /* Architectural drafting table grid (major 120px + minor 24px) */
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        radial-gradient(circle at 80% 12%, rgba(196, 154, 108, 0.06), transparent 42%),
+        radial-gradient(circle at 12% 85%, rgba(91, 140, 153, 0.05), transparent 40%),
+        linear-gradient(160deg, #0C0D0F 0%, #121316 100%);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px, 100% 100%, 100% 100%, 100% 100%;
+      background-attachment: fixed;
     }
 
-    /* Translucent Japandi glassmorphism card */
-    .glass-card {
-      background: rgba(255, 253, 249, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid #E5DFD3;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px -12px rgba(46, 42, 37, 0.06), 0 2px 6px rgba(46, 42, 37, 0.02);
-      transition: box-shadow 0.25s ease, transform 0.25s ease;
+    /* Frosted dark architectural card with crisp hairline borders & drafting corner ticks */
+    .studio-card {
+      position: relative;
+      background: rgba(20, 21, 24, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 6px;
+      box-shadow:
+        0 18px 36px -18px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .glass-card:hover {
-      box-shadow: 0 14px 34px -12px rgba(46, 42, 37, 0.085), 0 2px 8px rgba(46, 42, 37, 0.03);
+    .studio-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
-    /* Lined paper notebook effect for Notes textarea */
-    .lined-paper {
-      background-color: rgba(255, 253, 249, 0.65);
-      background-image: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 27px,
-        #E6DFD2 27px,
-        #E6DFD2 28px
-      );
+    /* Crosshair tick marks (+) on card corners */
+    .corner-tick {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.35;
+    }
+    .corner-tick::before,
+    .corner-tick::after {
+      content: '';
+      position: absolute;
+      background-color: #C49A6C;
+    }
+    .corner-tick::before {
+      width: 9px;
+      height: 1px;
+      top: 4px;
+      left: 0;
+    }
+    .corner-tick::after {
+      width: 1px;
+      height: 9px;
+      left: 4px;
+      top: 0;
+    }
+    .tick-tl { top: -5px; left: -5px; }
+    .tick-tr { top: -5px; right: -5px; }
+    .tick-bl { bottom: -5px; left: -5px; }
+    .tick-br { bottom: -5px; right: -5px; }
+
+    /* Architect's dark dot-grid sketchbook textarea */
+    .dot-grid-paper {
+      background-color: rgba(12, 13, 15, 0.56);
+      background-image: radial-gradient(rgba(236, 234, 228, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
       background-attachment: local;
-      line-height: 28px;
-      padding: 4px 10px 10px 10px;
-      font-size: 0.875rem;
-      color: #2E2A25;
+      line-height: 1.65;
+      padding: 12px;
+      font-size: 0.84rem;
+      color: #ECEAE4;
       resize: none;
     }
 
-    .lined-paper:focus {
+    .dot-grid-paper::placeholder {
+      color: rgba(142, 139, 132, 0.55);
+    }
+
+    .dot-grid-paper:focus {
       outline: none;
     }
 
-    /* Custom subtle scrollbars */
-    ::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #D8D0C2;
-      border-radius: 999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #BFB5A3;
+    /* Technical dark inputs */
+    .studio-input {
+      background-color: rgba(12, 13, 15, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 5px;
+      color: #ECEAE4;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    /* Custom checkbox styling */
-    .custom-check {
+    .studio-input::placeholder {
+      color: rgba(142, 139, 132, 0.6);
+    }
+
+    .studio-input:focus {
+      outline: none;
+      border-color: #C49A6C;
+      background-color: rgba(12, 13, 15, 0.88);
+    }
+
+    /* Crisp square architectural checkbox */
+    .studio-check {
       appearance: none;
       -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border: 1.5px solid #C6BCA9;
-      border-radius: 6px;
-      background-color: #FFFDF9;
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      border-radius: 3px;
+      background-color: rgba(12, 13, 15, 0.6);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
 
-    .custom-check:hover {
-      border-color: #7A5230;
+    .studio-check:hover {
+      border-color: #C49A6C;
     }
 
-    .custom-check:checked {
-      background-color: #7A5230;
-      border-color: #7A5230;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23FFFDF9' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='4 10.5 8 14.5 16 5.5'/%3E%3C/svg%3E");
-      background-size: 12px 12px;
+    .studio-check:checked {
+      background-color: #C49A6C;
+      border-color: #C49A6C;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230C0D0F' stroke-width='3' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpolyline points='4 10.5 8 14.5 16 5.5'/%3E%3C/svg%3E");
+      background-size: 11px 11px;
       background-position: center;
       background-repeat: no-repeat;
     }
 
-    /* Background SVG wrapper fixed behind content */
-    .bg-art {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      overflow: hidden;
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(196, 154, 108, 0.5);
     }
 
-    /* Subtle fade-in animation */
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(3px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .animate-fade {
-      animation: fadeIn 0.25s ease forwards;
+      animation: fadeIn 0.2s ease forwards;
     }
   </style>
 </head>
-<body class="p-3 sm:p-5 lg:p-6 flex items-stretch justify-center">
+<body class="px-4 py-4 sm:px-7 sm:py-6 lg:px-8 lg:py-6 flex flex-col justify-between min-h-screen">
 
-  <!-- Artistic Warm Minimalist SVG Background -->
-  <div class="bg-art" aria-hidden="true">
-    <svg class="w-full h-full object-cover" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-      <!-- Soft warm cream sky gradient -->
-      <defs>
-        <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#F6F4EF" />
-          <stop offset="55%" stop-color="#EFECE6" />
-          <stop offset="100%" stop-color="#E8E4DA" />
-        </linearGradient>
-        <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#D7DACB" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#C6CCB7" stop-opacity="0.45" />
-        </linearGradient>
-        <linearGradient id="hillMid" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#C2C8B2" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#ADB59B" stop-opacity="0.45" />
-        </linearGradient>
-        <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#A3AC8B" stop-opacity="0.55" />
-          <stop offset="100%" stop-color="#8B9474" stop-opacity="0.5" />
-        </linearGradient>
-      </defs>
-
-      <rect width="1440" height="900" fill="url(#skyGrad)" />
-
-      <!-- Soft ambient sun halo -->
-      <circle cx="1160" cy="170" r="220" fill="#E9DFD3" opacity="0.32" />
-      <circle cx="240" cy="120" r="160" fill="#DCE0D3" opacity="0.28" />
-
-      <!-- Rolling sage & beige hills -->
-      <path d="M-40,680 Q280,580 620,660 T1240,610 Q1380,590 1480,640 L1480,920 L-40,920 Z" fill="url(#hillBack)" />
-      <path d="M-40,740 Q360,650 760,725 T1480,685 L1480,920 L-40,920 Z" fill="url(#hillMid)" />
-      <path d="M-40,810 Q280,750 640,815 T1480,775 L1480,920 L-40,920 Z" fill="url(#hillFront)" />
-
-      <!-- Minimalist botanical branch on left edge -->
-      <g stroke="#8E7963" stroke-width="1.4" fill="none" opacity="0.52" stroke-linecap="round">
-        <path d="M-10,650 Q45,530 32,370" />
-        <!-- Leaves -->
-        <path d="M18,575 Q-5,555 2,535 Q22,550 18,575 Z" fill="#A3AC8B" fill-opacity="0.35" />
-        <path d="M23,560 Q50,545 52,524 Q30,535 23,560 Z" fill="#8B9474" fill-opacity="0.3" />
-        <path d="M32,510 Q8,488 15,468 Q35,484 32,510 Z" fill="#A3AC8B" fill-opacity="0.38" />
-        <path d="M35,492 Q62,478 65,455 Q42,468 35,492 Z" fill="#8B9474" fill-opacity="0.28" />
-        <path d="M36,445 Q14,424 20,404 Q38,420 36,445 Z" fill="#A3AC8B" fill-opacity="0.35" />
-        <path d="M36,426 Q60,410 61,390 Q42,402 36,426 Z" fill="#8B9474" fill-opacity="0.3" />
-        <path d="M32,370 Q24,348 33,332 Q42,350 32,370 Z" fill="#A3AC8B" fill-opacity="0.4" />
-      </g>
-
-      <!-- Minimalist botanical sprig top-left -->
-      <g stroke="#8B9474" stroke-width="1.2" fill="none" opacity="0.35" stroke-linecap="round">
-        <path d="M-10,90 Q60,120 110,45" />
-        <path d="M40,94 Q32,70 46,60 Q54,78 40,94 Z" fill="#A3AC8B" fill-opacity="0.25" />
-        <path d="M72,82 Q88,68 98,80 Q82,92 72,82 Z" fill="#A3AC8B" fill-opacity="0.25" />
-      </g>
-
-      <!-- Minimalist subtle sprig bottom-right -->
-      <g stroke="#7A5230" stroke-width="1.2" fill="none" opacity="0.25" stroke-linecap="round">
-        <path d="M1455,830 Q1385,780 1365,690" />
-        <path d="M1398,778 Q1375,770 1372,750 Q1392,758 1398,778 Z" fill="#8B9474" fill-opacity="0.25" />
-        <path d="M1378,735 Q1402,722 1408,704 Q1386,714 1378,735 Z" fill="#8B9474" fill-opacity="0.25" />
-      </g>
-    </svg>
+  <!-- Subtle Drafting Axis Markers (Top: A B C D | Left: 1 2 3) -->
+  <div class="pointer-events-none fixed top-1.5 left-8 right-8 hidden lg:grid grid-cols-4 text-center font-mono text-[10px] tracking-[0.2em] text-alabaster/15 select-none z-0" aria-hidden="true">
+    <span>A</span>
+    <span>B</span>
+    <span>C</span>
+    <span>D</span>
+  </div>
+  <div class="pointer-events-none fixed top-24 bottom-16 left-2 hidden lg:flex flex-col justify-between items-center font-mono text-[10px] text-alabaster/15 select-none z-0" aria-hidden="true">
+    <span>1</span>
+    <span>2</span>
+    <span>3</span>
   </div>
 
-  <!-- Toast / Status Notification (Never uses alert()) -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
-    <div class="bg-charcoal text-cream text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2">
-      <span class="w-1.5 h-1.5 rounded-full bg-sage-soft"></span>
-      <span id="toast-msg">Saved</span>
+  <!-- Toast / Status Notification -->
+  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div class="bg-[#1B1C20] border border-white/15 text-alabaster font-mono text-[11px] px-4 py-2 rounded-[5px] shadow-2xl flex items-center gap-2">
+      <span class="w-1.5 h-1.5 bg-brass rounded-full"></span>
+      <span id="toast-msg">SAVED</span>
     </div>
   </div>
 
   <!-- Main Dashboard Grid: 4 columns x 2 rows on Desktop -->
-  <main class="w-full max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch lg:min-h-[calc(100vh-3rem)]">
+  <main class="relative z-10 w-full max-w-[1440px] mx-auto flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 items-stretch">
 
-    <!-- 1. HEADER CARD (Top row, spanning 3 columns on left) -->
-    <section class="glass-card md:col-span-2 lg:col-span-3 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-7">
+    <!-- 1. HEADER CARD (Spans 3 cols top left) - Studio Brief & Daily Discipline -->
+    <section class="studio-card md:col-span-2 lg:col-span-3 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-7">
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
 
-      <!-- Left Section: Greeting, Real-time Serif Clock, Date -->
-      <div class="flex-shrink-0 lg:w-[245px] lg:border-r lg:border-borderWarm/80 lg:pr-6">
-        <p id="greeting-text" class="text-[11px] font-semibold tracking-[0.14em] uppercase text-stoneMuted mb-1.5">
-          GOOD EVENING, FERRY
+      <!-- Left: Greeting, Real-time Monospace Clock, Date & Week -->
+      <div class="flex-shrink-0 lg:w-[255px] lg:border-r lg:border-white/[0.08] lg:pr-6">
+        <p id="greeting-text" class="font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-ash mb-1.5">
+          GOOD MORNING, FERRY
         </p>
-        <div class="flex items-baseline gap-1 font-serif text-charcoal leading-none">
-          <span id="clock-hm" class="text-[46px] sm:text-[52px] font-medium tracking-tight">00:00</span>
-          <span id="clock-sec" class="text-[18px] sm:text-[20px] text-earth/85 font-normal">00</span>
+        <div class="flex items-baseline gap-1 font-mono text-alabaster leading-none">
+          <span id="clock-hm" class="text-[40px] sm:text-[46px] font-medium tracking-tight">00:00</span>
+          <span id="clock-sec" class="text-[17px] sm:text-[19px] text-brass font-normal">:00</span>
         </div>
-        <p id="date-text" class="text-[13px] text-stoneMuted mt-2 font-normal">
-          Monday, 21 December 2026
-        </p>
+        <div class="flex items-center justify-between gap-2 mt-2.5">
+          <p id="date-text" class="font-mono text-[11px] text-ash">
+            Tue, 22 Dec 2026
+          </p>
+          <span id="week-badge" class="font-mono text-[10px] font-medium text-blueprint bg-blueprint-soft border border-blueprint/30 px-1.5 py-0.5 rounded-[3px]">
+            W52 · 2026
+          </span>
+        </div>
       </div>
 
-      <!-- Middle Section: Daily Discipline Quote -->
+      <!-- Middle: Architect Quote & Micro-habit -->
       <div class="flex-1 min-w-0 flex flex-col justify-center">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[10px] font-semibold tracking-[0.16em] uppercase text-earth/90">
-            DAILY DISCIPLINE
+          <span class="font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-brass">
+            STUDIO BRIEF // QUOTE
           </span>
           <button
             id="refresh-quote-btn"
             type="button"
-            title="Ganti kutipan"
-            class="p-1.5 rounded-full text-stoneMuted hover:text-earth hover:bg-parchment/80 transition-colors cursor-pointer"
+            title="Rotate architect quote"
+            class="p-1.5 rounded-[4px] text-ash hover:text-brass hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -283,29 +294,32 @@
           </button>
         </div>
 
-        <blockquote id="quote-text" class="font-serif text-[17px] sm:text-[19px] leading-snug text-charcoal mb-3">
-          “Kesabaran dan disiplin adalah pupuk bagi mimpi besar.”
+        <blockquote id="quote-text" class="font-serif text-[16px] sm:text-[18px] leading-snug text-alabaster">
+          “God is in the details.”
         </blockquote>
+        <p id="quote-author" class="font-mono text-[10px] uppercase tracking-[0.14em] text-ash mt-1 mb-3">
+          — Ludwig Mies van der Rohe
+        </p>
 
-        <div class="bg-parchment/80 rounded-xl px-3.5 py-2 border-l-[3px] border-earth flex items-start gap-2">
-          <p class="text-[12px] text-charcoal/90 leading-relaxed">
-            <span class="font-semibold text-earth">Today's small discipline:</span>
-            <span id="micro-habit-text">Rawat satu tujuan jangka panjang dengan satu aksi kecil hari ini.</span>
+        <div class="bg-white/[0.03] rounded-[4px] px-3 py-2 border-l-2 border-blueprint">
+          <p class="text-[11.5px] text-alabaster/85 leading-relaxed">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-blueprint font-semibold mr-1.5">Today's studio focus:</span>
+            <span id="micro-habit-text">Audit one critical drawing detail or junction before exporting deliverables.</span>
           </p>
         </div>
       </div>
 
-      <!-- Right Section: At A Glance -->
-      <div class="flex-shrink-0 lg:w-[210px] lg:border-l lg:border-borderWarm/80 lg:pl-6 flex flex-col justify-center gap-2.5">
+      <!-- Right: At A Glance -->
+      <div class="flex-shrink-0 lg:w-[215px] lg:border-l lg:border-white/[0.08] lg:pl-6 flex flex-col justify-center gap-2.5">
         <div class="flex items-center justify-between mb-0.5">
-          <span class="text-[10px] font-semibold tracking-[0.16em] uppercase text-stoneMuted">
+          <span class="font-mono text-[10px] font-medium tracking-[0.16em] uppercase text-ash">
             AT A GLANCE
           </span>
           <button
             id="notif-perm-btn"
             type="button"
-            title="Aktifkan notifikasi pengingat"
-            class="text-stoneMuted hover:text-earth p-1 rounded-full hover:bg-parchment transition-colors"
+            title="Enable schedule notifications"
+            class="text-ash hover:text-brass p-1 rounded-[4px] hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <svg id="notif-icon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
@@ -314,186 +328,192 @@
           </button>
         </div>
 
-        <!-- Tasks Glance -->
+        <!-- Punch List Glance -->
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-earth flex-shrink-0">
+          <div class="w-7 h-7 rounded-[4px] bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-brass flex-shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="9 11 12 14 22 4"></polyline>
               <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
             </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Tasks</p>
-            <p id="glance-tasks" class="text-[12px] text-charcoal font-medium truncate mt-0.5">No tasks yet</p>
+            <p class="font-mono text-[9px] uppercase tracking-wider text-ash leading-none">Punch List</p>
+            <p id="glance-tasks" class="text-[12px] text-alabaster font-medium truncate mt-0.5">0 active items</p>
           </div>
         </div>
 
         <!-- Next Up Glance -->
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-sage flex-shrink-0">
+          <div class="w-7 h-7 rounded-[4px] bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-blueprint flex-shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Next Up</p>
-            <p id="glance-next" class="text-[12px] text-charcoal font-medium truncate mt-0.5">Nothing else today</p>
+            <p class="font-mono text-[9px] uppercase tracking-wider text-ash leading-none">Next Up</p>
+            <p id="glance-next" class="text-[12px] text-alabaster font-medium truncate mt-0.5">Nothing else today</p>
           </div>
         </div>
 
         <!-- Events Glance -->
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-parchment flex items-center justify-center text-earth/80 flex-shrink-0">
+          <div class="w-7 h-7 rounded-[4px] bg-white/[0.04] border border-white/[0.07] flex items-center justify-center text-brass flex-shrink-0">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <rect x="3" y="4" width="18" height="18" rx="1" ry="1"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
           </div>
           <div class="min-w-0">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-stoneMuted leading-none">Event</p>
-            <p id="glance-events" class="text-[12px] text-charcoal font-medium truncate mt-0.5">No upcoming events</p>
+            <p class="font-mono text-[9px] uppercase tracking-wider text-ash leading-none">Milestones</p>
+            <p id="glance-events" class="text-[12px] text-alabaster font-medium truncate mt-0.5">No upcoming events</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 5. CALENDAR & EVENT MANAGER CARD (Right column, spanning 2 rows on Desktop) -->
-    <aside class="glass-card md:col-span-2 lg:col-span-1 lg:row-span-2 p-5 flex flex-col justify-between gap-4 order-last lg:order-none">
+    <!-- 2. CALENDAR & EVENT MANAGER (Right column, spans 2 rows height) -->
+    <aside class="studio-card md:col-span-2 lg:col-span-1 lg:row-span-2 p-5 flex flex-col justify-between gap-4 order-last lg:order-none">
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
+
       <div>
         <!-- Calendar Header -->
-        <div class="flex items-center justify-between mb-4">
-          <h2 id="cal-month-title" class="font-serif text-[18px] font-medium text-charcoal">
-            December 2026
+        <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-white/[0.07]">
+          <h2 id="cal-month-title" class="font-mono text-[13px] font-semibold uppercase tracking-wider text-alabaster">
+            DEC 2026
           </h2>
           <div class="flex items-center gap-1">
-            <button id="cal-prev-btn" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Bulan sebelumnya">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <button id="cal-prev-btn" type="button" class="w-6 h-6 rounded-[4px] flex items-center justify-center text-ash hover:text-alabaster hover:bg-white/[0.07] transition-colors cursor-pointer" title="Previous month">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
-            <button id="cal-today-btn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium text-earth hover:bg-parchment transition-colors">
-              Today
+            <button id="cal-today-btn" type="button" class="px-2 py-0.5 rounded-[4px] font-mono text-[10px] font-medium text-brass hover:bg-white/[0.07] transition-colors cursor-pointer">
+              TODAY
             </button>
-            <button id="cal-next-btn" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Bulan berikutnya">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <button id="cal-next-btn" type="button" class="w-6 h-6 rounded-[4px] flex items-center justify-center text-ash hover:text-alabaster hover:bg-white/[0.07] transition-colors cursor-pointer" title="Next month">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </button>
           </div>
         </div>
 
-        <!-- Day names header (Mon-Sun) -->
-        <div class="grid grid-cols-7 text-center mb-1.5">
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Mon</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Tue</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Wed</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Thu</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Fri</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Sat</span>
-          <span class="text-[10px] font-semibold text-stoneMuted uppercase tracking-wider">Sun</span>
+        <!-- Day names header -->
+        <div class="grid grid-cols-7 text-center mb-1.5 font-mono">
+          <span class="text-[9px] text-ash uppercase">Mon</span>
+          <span class="text-[9px] text-ash uppercase">Tue</span>
+          <span class="text-[9px] text-ash uppercase">Wed</span>
+          <span class="text-[9px] text-ash uppercase">Thu</span>
+          <span class="text-[9px] text-ash uppercase">Fri</span>
+          <span class="text-[9px] text-ash uppercase">Sat</span>
+          <span class="text-[9px] text-ash uppercase">Sun</span>
         </div>
 
         <!-- Calendar Days Grid -->
-        <div id="cal-grid" class="grid grid-cols-7 gap-y-1 text-center mb-4"></div>
+        <div id="cal-grid" class="grid grid-cols-7 gap-y-1 text-center mb-4 font-mono"></div>
 
-        <!-- Category Legend Pills -->
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-3 border-b border-borderWarm/80 mb-3" id="category-legend"></div>
+        <!-- Architectural Project Category Pills -->
+        <div class="flex flex-wrap items-center gap-1.5 pb-3 border-b border-white/[0.07] mb-3" id="category-legend"></div>
 
         <!-- Add Event Form -->
         <form id="event-form" class="space-y-2.5">
           <input
             id="event-name-input"
             type="text"
-            placeholder="Event name..."
-            class="w-full px-3 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth transition-colors placeholder:text-stoneMuted/70"
+            placeholder="Project milestone / event..."
+            class="studio-input w-full px-3 py-2 text-[12px]"
             required
           />
 
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label for="event-start-input" class="block text-[9px] font-semibold uppercase tracking-wider text-stoneMuted mb-1 ml-0.5">Start</label>
+              <label for="event-start-input" class="block font-mono text-[9px] uppercase tracking-wider text-ash mb-1">Start</label>
               <input
                 id="event-start-input"
                 type="date"
-                class="w-full px-2 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+                class="studio-input font-mono w-full px-2 py-1.5 text-[10px]"
               />
             </div>
             <div>
-              <label for="event-end-input" class="block text-[9px] font-semibold uppercase tracking-wider text-stoneMuted mb-1 ml-0.5">End</label>
+              <label for="event-end-input" class="block font-mono text-[9px] uppercase tracking-wider text-ash mb-1">End</label>
               <input
                 id="event-end-input"
                 type="date"
-                class="w-full px-2 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+                class="studio-input font-mono w-full px-2 py-1.5 text-[10px]"
               />
             </div>
           </div>
 
-          <p class="text-[10px] text-stoneMuted italic">
-            Click a date on the calendar to set the start date.
-          </p>
-
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 pt-0.5">
             <select
               id="event-cat-select"
-              class="flex-1 px-2.5 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+              class="studio-input flex-1 px-2.5 py-2 text-[11.5px] cursor-pointer"
             >
-              <option value="Event">Event</option>
-              <option value="Business">Business</option>
-              <option value="Project">Project</option>
-              <option value="Field Work">Field Work</option>
-              <option value="Content">Content</option>
+              <option value="Site Visit">Site Visit</option>
+              <option value="DED / Drawing">DED / Drawing</option>
+              <option value="3D / Render">3D / Render</option>
+              <option value="Meeting">Meeting</option>
+              <option value="Admin / RAB">Admin / RAB</option>
             </select>
             <button
               type="submit"
-              class="px-4 py-2 bg-earth hover:bg-earth-hover text-cream text-[12px] font-medium rounded-xl transition-colors cursor-pointer whitespace-nowrap shadow-sm"
+              class="px-3.5 py-2 bg-brass hover:bg-brass-hover text-obsidian font-mono text-[11px] font-semibold uppercase tracking-wider rounded-[5px] transition-colors cursor-pointer whitespace-nowrap"
             >
-              Add event
+              Add Event
             </button>
           </div>
         </form>
       </div>
 
       <!-- Selected Day Events List -->
-      <div class="pt-3 border-t border-borderWarm/80 flex-1 min-h-[110px] max-h-[190px] flex flex-col">
+      <div class="pt-3 border-t border-white/[0.07] flex-1 min-h-[115px] max-h-[210px] flex flex-col">
         <div class="flex items-center justify-between mb-2">
-          <span id="selected-events-heading" class="text-[10px] font-semibold uppercase tracking-[0.14em] text-stoneMuted">
-            TODAY
+          <span id="selected-events-heading" class="font-mono text-[9px] uppercase tracking-[0.16em] text-ash">
+            SELECTED DAY EVENTS
           </span>
-          <span id="selected-events-date-label" class="text-[10px] text-stoneMuted"></span>
+          <span id="selected-events-date-label" class="font-mono text-[10px] text-brass"></span>
         </div>
         <div id="selected-events-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
       </div>
     </aside>
 
-    <!-- 2. TO-DO CARD (Bottom row, column 1) -->
-    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
+    <!-- 3. PUNCH LIST / TO-DO (Bottom row, Col 1) -->
+    <section class="studio-card p-5 flex flex-col min-h-[380px] lg:min-h-[430px]">
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
+
       <!-- Header -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-          </svg>
-          <h2 class="font-serif text-[18px] font-medium text-charcoal">To-Do</h2>
+      <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-white/[0.07]">
+        <div>
+          <h2 class="text-[14px] font-semibold tracking-wide text-alabaster">Punch List</h2>
+          <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-ash mt-0.5">ACTION ITEMS // 01</p>
         </div>
-        <span id="todo-badge" class="w-6 h-6 rounded-full bg-parchment text-stoneMuted text-[11px] font-medium flex items-center justify-center">
+        <span id="todo-badge" class="font-mono px-2 py-0.5 rounded-[3px] bg-brass-soft border border-brass/30 text-brass text-[11px] font-medium">
           0
         </span>
       </div>
 
+      <!-- Selectable Tag Pills -->
+      <div id="todo-tag-bar" class="flex flex-wrap items-center gap-1.5 mb-2.5"></div>
+
       <!-- Add Task Form -->
-      <form id="todo-form" class="flex items-center gap-2 mb-4">
+      <form id="todo-form" class="flex items-center gap-2 mb-3.5">
         <input
           id="todo-input"
           type="text"
-          placeholder="Add a task, press Enter..."
-          class="flex-1 px-3.5 py-2 text-[13px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth transition-colors placeholder:text-stoneMuted/70"
+          placeholder="Add action item, press Enter..."
+          class="studio-input flex-1 min-w-0 px-3 py-2 text-[12.5px]"
         />
         <button
           type="submit"
-          title="Tambah tugas"
-          class="w-9 h-9 rounded-full bg-earth hover:bg-earth-hover text-cream flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-sm"
+          title="Add action item"
+          class="w-9 h-9 rounded-[5px] bg-brass hover:bg-brass-hover text-obsidian flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
           </svg>
@@ -501,61 +521,63 @@
       </form>
 
       <!-- Task List -->
-      <ul id="todo-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></ul>
+      <ul id="todo-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></ul>
 
       <!-- Footer -->
-      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+      <div class="pt-3 mt-3 border-t border-white/[0.07] flex items-center justify-between font-mono text-[10px] text-ash">
         <span id="todo-counter">0 done · 0 to go</span>
         <button
           id="todo-clear-btn"
           type="button"
-          class="hover:text-earth font-medium transition-colors cursor-pointer"
+          class="hover:text-brass uppercase tracking-wider transition-colors cursor-pointer"
         >
           Clear done
         </button>
       </div>
     </section>
 
-    <!-- 3. SCHEDULE / TIME-BLOCKING CARD (Bottom row, column 2) -->
-    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
-      <!-- Header with Date Navigation -->
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-earth/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          <h2 class="font-serif text-[18px] font-medium text-charcoal">Schedule</h2>
+    <!-- 4. SITE & STUDIO SCHEDULE (Bottom row, Col 2) -->
+    <section class="studio-card p-5 flex flex-col min-h-[380px] lg:min-h-[430px]">
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
+
+      <!-- Header with Date Switcher -->
+      <div class="flex items-center justify-between mb-3.5 pb-2.5 border-b border-white/[0.07]">
+        <div>
+          <h2 class="text-[14px] font-semibold tracking-wide text-alabaster">Site &amp; Studio</h2>
+          <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-ash mt-0.5">SCHEDULE // 02</p>
         </div>
 
         <div class="flex items-center gap-1">
-          <button id="sched-prev-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Hari sebelumnya">
+          <button id="sched-prev-btn" type="button" class="w-6 h-6 rounded-[4px] flex items-center justify-center text-ash hover:text-alabaster hover:bg-white/[0.07] transition-colors cursor-pointer" title="Previous day">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
           </button>
-          <button id="sched-today-btn" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-earth hover:bg-parchment transition-colors">
-            Today
+          <button id="sched-today-btn" type="button" class="px-1.5 py-0.5 rounded-[4px] font-mono text-[10px] font-medium text-brass hover:bg-white/[0.07] transition-colors cursor-pointer">
+            TODAY
           </button>
-          <button id="sched-next-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-stoneMuted hover:text-charcoal hover:bg-parchment transition-colors" title="Hari berikutnya">
+          <button id="sched-next-btn" type="button" class="w-6 h-6 rounded-[4px] flex items-center justify-center text-ash hover:text-alabaster hover:bg-white/[0.07] transition-colors cursor-pointer" title="Next day">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </button>
         </div>
       </div>
 
       <!-- Add Schedule Form -->
-      <form id="schedule-form" class="space-y-2 mb-4">
+      <form id="schedule-form" class="space-y-2 mb-3.5">
         <div class="flex items-center gap-2">
           <input
             id="sched-time-input"
             type="time"
             value="09:00"
-            class="w-[98px] px-2.5 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal"
+            class="studio-input font-mono w-[94px] px-2 py-2 text-[11.5px]"
             required
           />
           <input
             id="sched-activity-input"
             type="text"
-            placeholder="Activity..."
-            class="flex-1 min-w-0 px-3 py-2 text-[12px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth placeholder:text-stoneMuted/70"
+            placeholder="Activity / site check..."
+            class="studio-input flex-1 min-w-0 px-3 py-2 text-[12px]"
             required
           />
         </div>
@@ -563,7 +585,7 @@
         <div class="flex items-center gap-2">
           <select
             id="sched-repeat-select"
-            class="flex-1 px-2.5 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+            class="studio-input flex-1 px-2 py-1.5 text-[11px] cursor-pointer"
           >
             <option value="Once">Once</option>
             <option value="Daily">Daily</option>
@@ -571,20 +593,19 @@
 
           <select
             id="sched-reminder-select"
-            class="flex-1 px-2.5 py-1.5 text-[11px] bg-white/80 border border-borderWarm rounded-xl focus:outline-none focus:border-earth text-charcoal cursor-pointer"
+            class="studio-input flex-1 px-2 py-1.5 text-[11px] cursor-pointer"
           >
-            <option value="0">None</option>
             <option value="5" selected>5 min before</option>
-            <option value="10">10 min before</option>
             <option value="15">15 min before</option>
+            <option value="0">None</option>
           </select>
 
           <button
             type="submit"
-            title="Tambah jadwal"
-            class="w-9 h-9 rounded-full bg-earth hover:bg-earth-hover text-cream flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer shadow-sm"
+            title="Add schedule"
+            class="w-9 h-9 rounded-[5px] bg-brass hover:bg-brass-hover text-obsidian flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square">
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
@@ -593,143 +614,159 @@
       </form>
 
       <!-- Schedule List -->
-      <div id="schedule-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+      <div id="schedule-list" class="space-y-1.5 overflow-y-auto pr-1 flex-1"></div>
 
       <!-- Footer -->
-      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+      <div class="pt-3 mt-3 border-t border-white/[0.07] flex items-center justify-between font-mono text-[10px] text-ash">
         <span id="sched-date-label">Today</span>
-        <span id="sched-count-label">0 activities</span>
+        <span id="sched-count-label">0 blocks</span>
       </div>
     </section>
 
-    <!-- 4. NOTES & SUMMARY CARD (Bottom row, column 3) -->
-    <section class="glass-card p-5 flex flex-col min-h-[360px] lg:min-h-[420px]">
+    <!-- 5. DESIGN NOTES / SPEC LOG (Bottom row, Col 3) -->
+    <section class="studio-card p-5 flex flex-col min-h-[380px] lg:min-h-[430px]">
+      <span class="corner-tick tick-tl"></span>
+      <span class="corner-tick tick-tr"></span>
+      <span class="corner-tick tick-bl"></span>
+      <span class="corner-tick tick-br"></span>
+
       <!-- Header -->
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2">
-          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-          <h2 class="font-serif text-[18px] font-medium text-charcoal">Notes &amp; Summary</h2>
+      <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-white/[0.07]">
+        <div>
+          <h2 class="text-[14px] font-semibold tracking-wide text-alabaster">Design Notes</h2>
+          <p class="font-mono text-[9px] uppercase tracking-[0.14em] text-ash mt-0.5">SPEC LOG // 03</p>
         </div>
 
         <div class="flex items-center gap-1">
           <button
             id="note-add-tab-btn"
             type="button"
-            title="Buat tab catatan baru"
-            class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-earth hover:bg-parchment transition-colors cursor-pointer"
+            title="New tab"
+            class="px-2 py-1 rounded-[4px] font-mono text-[10px] text-brass hover:bg-white/[0.07] border border-brass/30 transition-colors cursor-pointer"
           >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
+            + New tab
           </button>
           <button
             id="note-del-tab-btn"
             type="button"
-            title="Hapus tab aktif"
-            class="w-7 h-7 rounded-lg flex items-center justify-center text-stoneMuted hover:text-red-700 hover:bg-parchment transition-colors cursor-pointer"
+            title="Delete active tab"
+            class="w-7 h-7 rounded-[4px] flex items-center justify-center text-ash hover:text-red-400 hover:bg-white/[0.07] transition-colors cursor-pointer"
           >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="3 6 5 6 21 6"></polyline>
               <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-              <path d="M10 11v6"></path>
-              <path d="M14 11v6"></path>
             </svg>
           </button>
         </div>
       </div>
 
       <!-- Multi-Tab Bar -->
-      <div id="note-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-borderWarm/60"></div>
+      <div id="note-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 border-b border-white/[0.06]"></div>
 
       <!-- Editable Tab Title -->
       <input
         id="note-title-input"
         type="text"
-        placeholder="Note title..."
-        class="font-serif text-[15px] font-medium text-charcoal bg-transparent border-none focus:outline-none mb-2 px-1"
+        placeholder="Log title..."
+        class="font-mono text-[12px] font-medium text-alabaster bg-transparent border-none focus:outline-none mb-2 px-1 placeholder:text-ash/60"
       />
 
-      <!-- Lined Paper Textarea -->
-      <div class="flex-1 rounded-xl border border-borderWarm/80 overflow-hidden flex">
+      <!-- Dot-Grid Sketchbook Textarea -->
+      <div class="flex-1 rounded-[5px] border border-white/[0.08] overflow-hidden flex">
         <textarea
           id="note-textarea"
-          placeholder="Write summaries, key points, ideas..."
-          class="lined-paper w-full h-full flex-1"
+          placeholder="Record dimensions, material specs, revision notes, client feedback..."
+          class="dot-grid-paper w-full h-full flex-1"
         ></textarea>
       </div>
 
       <!-- Footer -->
-      <div class="pt-3 mt-3 border-t border-borderWarm/70 flex items-center justify-between text-[11px] text-stoneMuted">
+      <div class="pt-3 mt-3 border-t border-white/[0.07] flex items-center justify-between font-mono text-[10px] text-ash">
         <span id="note-word-count">0 words</span>
-        <span id="note-edited-time">Edited —</span>
+        <span id="note-edited-time">Last edited —</span>
       </div>
     </section>
 
   </main>
+
+  <!-- Slim Bottom Quick Reference Bar -->
+  <footer class="relative z-10 w-full max-w-[1440px] mx-auto mt-4 pt-3 border-t border-white/[0.07] flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[10px] text-ash">
+    <nav class="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="hover:text-brass transition-colors">GitHub</a>
+      <a href="https://vercel.com" target="_blank" rel="noopener noreferrer" class="hover:text-brass transition-colors">Vercel</a>
+      <a href="https://www.canva.com" target="_blank" rel="noopener noreferrer" class="hover:text-brass transition-colors">Canva</a>
+      <a href="https://www.archdaily.com" target="_blank" rel="noopener noreferrer" class="hover:text-brass transition-colors">ArchDaily</a>
+    </nav>
+    <div class="flex items-center gap-2 tracking-[0.14em] uppercase">
+      <span class="w-1.5 h-1.5 rounded-full bg-blueprint"></span>
+      <span>LOCAL DRAFTING STORAGE · READY</span>
+    </div>
+  </footer>
 
   <script>
     (function () {
       'use strict';
 
       /* =====================================================================
-       * CONSTANTS & SAMPLE DATA
+       * CONSTANTS & ARCHITECTURAL PRESETS
        * ===================================================================== */
-      const STORAGE_KEY = 'japandi_dashboard_state_v1';
+      const STORAGE_KEY = 'dark_arch_studio_dashboard_v1';
 
-      const QUOTES = [
+      const ARCHITECT_QUOTES = [
         {
-          quote: '“Kesabaran dan disiplin adalah pupuk bagi mimpi besar.”',
-          habit: 'Rawat satu tujuan jangka panjang dengan satu aksi kecil hari ini.',
+          quote: '“God is in the details.”',
+          author: 'Ludwig Mies van der Rohe',
+          habit: 'Audit one critical drawing detail or junction before exporting deliverables.',
         },
         {
-          quote: '“Konsistensi kecil yang dilakukan setiap hari mengalahkan ambisi besar yang hanya sesekali.”',
-          habit: 'Selesaikan satu tugas paling penting sebelum membuka media sosial.',
+          quote: '“Even a brick wants to be something.”',
+          author: 'Louis Kahn',
+          habit: 'Choose materials with clear honest intent before finalizing today’s spec.',
         },
         {
-          quote: '“Ketenangan pikiran lahir dari hal-hal yang tertata dengan sederhana.”',
-          habit: 'Rapikan meja kerja selama 3 menit sebelum mengakhiri hari.',
+          quote: '“I don’t believe architecture has to speak too much. It should remain silent and let nature in the guise of sunlight and wind.”',
+          author: 'Tadao Ando',
+          habit: 'Review natural light and cross-ventilation paths on your active floor plan.',
         },
         {
-          quote: '“Tidak perlu terburu-buru, yang terpenting adalah arah dan langkah yang terus berjalan.”',
-          habit: 'Tulis tiga hal yang sudah berjalan baik hari ini.',
+          quote: '“Arsitektur adalah bahasa ruang yang menghadirkan makna bagi manusia yang tinggal di dalamnya.”',
+          author: 'Y.B. Mangunwijaya',
+          habit: 'Write down one human-experience improvement for your current project.',
         },
         {
-          quote: '“Fokus adalah seni mengatakan tidak pada seribu hal baik lainnya.”',
-          habit: 'Matikan notifikasi selama 45 menit untuk satu sesi kerja mendalam.',
+          quote: '“Architecture is not about form. It is about many other things. The light and the use, and the structure, and the shadow, the smell and so on.”',
+          author: 'Peter Zumthor',
+          habit: 'Check tactile material transitions in one key interior section.',
         },
         {
-          quote: '“Hari yang baik dimulai dari malam sebelumnya yang tenang dan terencana.”',
-          habit: 'Tentukan satu prioritas utama untuk esok hari.',
+          quote: '“Study nature, love nature, stay close to nature. It will never fail you.”',
+          author: 'Frank Lloyd Wright',
+          habit: 'Step away from screens for 10 minutes between heavy CAD/3D blocks.',
         },
       ];
 
-      const EVENT_CATEGORIES = {
-        Event: '#7A5230',
-        Business: '#8B9474',
-        Project: '#6A7F8A',
-        'Field Work': '#B38B59',
-        Content: '#9A6F62',
+      /* Punch List tags */
+      const PUNCH_TAGS = {
+        DED: '#5B8C99',
+        '3D': '#9E7BB5',
+        RAB: '#C49A6C',
+        Site: '#8F9B82',
+        Admin: '#8E8B84',
       };
 
-      const MONTH_NAMES = [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December',
-      ];
-      const MONTH_SHORT = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-      ];
-      const DAY_NAMES = [
-        'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-      ];
+      /* Calendar project categories */
+      const EVENT_CATEGORIES = {
+        'Site Visit': '#8F9B82',
+        'DED / Drawing': '#5B8C99',
+        '3D / Render': '#9E7BB5',
+        Meeting: '#C49A6C',
+        'Admin / RAB': '#B88479',
+      };
 
-      /* Helper: format Date object to YYYY-MM-DD (local time) */
+      const MONTH_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const MONTH_TITLE = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
       function toDateKey(date) {
         const y = date.getFullYear();
         const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -737,24 +774,25 @@
         return `${y}-${m}-${d}`;
       }
 
-      /* Helper: parse YYYY-MM-DD to local Date */
-      function fromDateKey(key) {
-        const [y, m, d] = key.split('-').map(Number);
-        return new Date(y, m - 1, d);
+      /* ISO-8601 week number */
+      function getWeekNumber(d) {
+        const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        const dayNum = date.getUTCDay() || 7;
+        date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+        const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+        return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
       }
 
-      /* Helper: format timestamp for edited note */
       function formatEditedTimestamp(iso) {
-        if (!iso) return 'Not edited yet';
+        if (!iso) return 'Last edited —';
         const d = new Date(iso);
-        const day = d.getDate();
-        const mon = MONTH_SHORT[d.getMonth()];
+        const day = String(d.getDate()).padStart(2, '0');
+        const mon = MONTH_TITLE[d.getMonth()];
         const hh = String(d.getHours()).padStart(2, '0');
         const mm = String(d.getMinutes()).padStart(2, '0');
-        return `Edited ${day} ${mon}, ${hh}:${mm}`;
+        return `Edited ${day} ${mon} · ${hh}:${mm}`;
       }
 
-      /* Helper: show gentle toast notification */
       let toastTimer = null;
       function showToast(msg) {
         const toast = document.getElementById('toast');
@@ -767,43 +805,45 @@
         toastTimer = setTimeout(() => {
           toast.classList.remove('opacity-100', 'translate-y-0');
           toast.classList.add('opacity-0', 'translate-y-2');
-        }, 2400);
+        }, 2200);
       }
 
       /* =====================================================================
-       * STATE INITIALIZATION & PERSISTENCE
+       * STATE & LOCAL STORAGE
        * ===================================================================== */
       const todayKey = toDateKey(new Date());
 
       const defaultState = {
         quoteIndex: 0,
+        activeTag: 'DED',
         todos: [
-          { id: 't1', text: 'Review prioritas minggu ini', done: false },
-          { id: 't2', text: 'Minum air putih & stretching ringan', done: true },
+          { id: 't1', text: 'Finalize detail potongan dinding & kusen', tag: 'DED', done: false },
+          { id: 't2', text: 'Update harga satuan beton di rekap RAB', tag: 'RAB', done: false },
+          { id: 't3', text: 'Export render perspektif eksterior', tag: '3D', done: true },
         ],
         schedules: [
           {
             id: 's1',
             date: todayKey,
             time: '09:00',
-            activity: 'Morning deep work session',
+            activity: 'CAD / DED drafting sprint',
             repeat: 'Daily',
             reminder: 5,
           },
           {
             id: 's2',
             date: todayKey,
-            time: '16:30',
-            activity: 'Wrap-up & evaluasi singkat',
-            repeat: 'Daily',
-            reminder: 10,
+            time: '14:00',
+            activity: 'Site progress inspection',
+            repeat: 'Once',
+            reminder: 15,
           },
         ],
         notes: [
           {
             id: 'n1',
-            title: 'Quick Notes',
-            content: '',
+            title: 'Spec Log',
+            content: '• Facade: exposed concrete matte finish\n• Window frame: anodized dark bronze aluminum\n• Floor: homogeneous tile 60x60 warm grey',
             updatedAt: new Date().toISOString(),
           },
         ],
@@ -811,10 +851,10 @@
         events: [
           {
             id: 'e1',
-            name: 'Weekly Planning',
+            name: 'Client Design Review',
             start: todayKey,
             end: todayKey,
-            category: 'Project',
+            category: 'Meeting',
           },
         ],
       };
@@ -829,9 +869,7 @@
             ...parsed,
             todos: Array.isArray(parsed.todos) ? parsed.todos : [],
             schedules: Array.isArray(parsed.schedules) ? parsed.schedules : [],
-            notes: Array.isArray(parsed.notes) && parsed.notes.length
-              ? parsed.notes
-              : defaultState.notes,
+            notes: Array.isArray(parsed.notes) && parsed.notes.length ? parsed.notes : defaultState.notes,
             events: Array.isArray(parsed.events) ? parsed.events : [],
           };
         } catch (err) {
@@ -855,8 +893,17 @@
         }
       }
 
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
       /* =====================================================================
-       * 1. CLOCK, GREETING & QUOTE
+       * 1. CLOCK, GREETING, WEEK NUMBER & ARCHITECT QUOTES
        * ===================================================================== */
       function updateClock() {
         const now = new Date();
@@ -865,7 +912,7 @@
         const ss = String(now.getSeconds()).padStart(2, '0');
 
         document.getElementById('clock-hm').textContent = `${hh}:${mm}`;
-        document.getElementById('clock-sec').textContent = ss;
+        document.getElementById('clock-sec').textContent = `:${ss}`;
 
         const hour = now.getHours();
         let greeting = 'GOOD EVENING, FERRY';
@@ -873,112 +920,139 @@
         else if (hour >= 12 && hour < 17) greeting = 'GOOD AFTERNOON, FERRY';
         document.getElementById('greeting-text').textContent = greeting;
 
-        const dayName = DAY_NAMES[now.getDay()];
-        const dateStr = `${dayName}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
+        const dateStr = `${DAY_SHORT[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${MONTH_TITLE[now.getMonth()]} ${now.getFullYear()}`;
         document.getElementById('date-text').textContent = dateStr;
+
+        const weekNum = String(getWeekNumber(now)).padStart(2, '0');
+        document.getElementById('week-badge').textContent = `W${weekNum} · ${now.getFullYear()}`;
 
         checkScheduleReminders(now);
       }
 
       function renderQuote() {
-        const idx = state.quoteIndex % QUOTES.length;
-        const item = QUOTES[idx];
+        const item = ARCHITECT_QUOTES[state.quoteIndex % ARCHITECT_QUOTES.length];
         document.getElementById('quote-text').textContent = item.quote;
+        document.getElementById('quote-author').textContent = `— ${item.author}`;
         document.getElementById('micro-habit-text').textContent = item.habit;
       }
 
       document.getElementById('refresh-quote-btn').addEventListener('click', () => {
-        state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+        state.quoteIndex = (state.quoteIndex + 1) % ARCHITECT_QUOTES.length;
         saveState();
         renderQuote();
       });
 
       /* =====================================================================
-       * AT A GLANCE SUMMARY
+       * AT A GLANCE
        * ===================================================================== */
       function renderGlance() {
-        // Tasks remaining
         const pending = state.todos.filter((t) => !t.done).length;
         const glanceTasks = document.getElementById('glance-tasks');
-        if (state.todos.length === 0) glanceTasks.textContent = 'No tasks yet';
-        else if (pending === 0) glanceTasks.textContent = 'All caught up!';
-        else glanceTasks.textContent = `${pending} task${pending > 1 ? 's' : ''} left`;
+        if (state.todos.length === 0) glanceTasks.textContent = 'Punch list clear';
+        else if (pending === 0) glanceTasks.textContent = 'All items done';
+        else glanceTasks.textContent = `${pending} active item${pending > 1 ? 's' : ''}`;
 
-        // Next up scheduled activity today
         const now = new Date();
-        const nowMinutes = now.getHours() * 60 + now.getMinutes();
+        const nowMin = now.getHours() * 60 + now.getMinutes();
         const nowKey = toDateKey(now);
 
         const todaysScheds = state.schedules
           .filter((s) => s.repeat === 'Daily' || s.date === nowKey)
           .sort((a, b) => a.time.localeCompare(b.time));
 
-        const upcomingSched = todaysScheds.find((s) => {
+        const nextSched = todaysScheds.find((s) => {
           const [sh, sm] = s.time.split(':').map(Number);
-          return sh * 60 + sm >= nowMinutes;
+          return sh * 60 + sm >= nowMin;
         });
 
-        const glanceNext = document.getElementById('glance-next');
-        if (upcomingSched) {
-          glanceNext.textContent = `${upcomingSched.time} · ${upcomingSched.activity}`;
-        } else {
-          glanceNext.textContent = 'Nothing else today';
-        }
+        document.getElementById('glance-next').textContent = nextSched
+          ? `${nextSched.time} · ${nextSched.activity}`
+          : 'Nothing else today';
 
-        // Upcoming Events (from today onward)
-        const upcomingEvents = state.events.filter((e) => (e.end || e.start) >= nowKey);
-        const glanceEvents = document.getElementById('glance-events');
-        if (upcomingEvents.length === 0) {
-          glanceEvents.textContent = 'No upcoming events';
-        } else {
-          glanceEvents.textContent = `${upcomingEvents.length} upcoming event${upcomingEvents.length > 1 ? 's' : ''}`;
-        }
+        const upcoming = state.events.filter((e) => (e.end || e.start) >= nowKey);
+        document.getElementById('glance-events').textContent = upcoming.length
+          ? `${upcoming.length} upcoming`
+          : 'No upcoming events';
       }
 
       /* =====================================================================
-       * 2. TO-DO LIST
+       * 2. PUNCH LIST / TO-DO WITH TAGS
        * ===================================================================== */
+      function renderTagBar() {
+        const bar = document.getElementById('todo-tag-bar');
+        bar.innerHTML = Object.entries(PUNCH_TAGS)
+          .map(([tag, color]) => {
+            const active = state.activeTag === tag;
+            return `
+              <button
+                type="button"
+                data-select-tag="${tag}"
+                class="font-mono text-[9.5px] px-2 py-0.5 rounded-[3px] border transition-colors cursor-pointer ${
+                  active
+                    ? 'text-alabaster border-white/25 bg-white/[0.09]'
+                    : 'text-ash border-white/[0.07] hover:text-alabaster hover:bg-white/[0.04]'
+                }"
+              >
+                <span class="inline-block w-1.5 h-1.5 rounded-full mr-1" style="background-color:${color}"></span>[${tag}]
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('todo-tag-bar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-tag]');
+        if (!btn) return;
+        state.activeTag = btn.getAttribute('data-select-tag');
+        saveState();
+        renderTagBar();
+      });
+
       function renderTodos() {
         const listEl = document.getElementById('todo-list');
-        const badgeEl = document.getElementById('todo-badge');
-        const counterEl = document.getElementById('todo-counter');
-
         const doneCount = state.todos.filter((t) => t.done).length;
         const leftCount = state.todos.length - doneCount;
 
-        badgeEl.textContent = leftCount;
-        counterEl.textContent = `${doneCount} done · ${leftCount} to go`;
+        document.getElementById('todo-badge').textContent = leftCount;
+        document.getElementById('todo-counter').textContent = `${doneCount} done · ${leftCount} to go`;
 
         if (state.todos.length === 0) {
-          listEl.innerHTML = `<li class="text-[12px] text-stoneMuted italic py-4 text-center">All clear. Add your first task above.</li>`;
+          listEl.innerHTML = `<li class="font-mono text-[11px] text-ash/80 py-6 text-center">No active action items.</li>`;
           renderGlance();
           return;
         }
 
         listEl.innerHTML = state.todos
-          .map(
-            (todo) => `
-          <li class="group flex items-start gap-2.5 px-2.5 py-2 rounded-xl hover:bg-parchment/70 transition-colors animate-fade">
-            <input
-              type="checkbox"
-              class="custom-check mt-0.5"
-              data-todo-id="${todo.id}"
-              ${todo.done ? 'checked' : ''}
-            />
-            <span class="flex-1 text-[13px] leading-snug break-words ${todo.done ? 'line-through text-stoneMuted/75' : 'text-charcoal'}">
-              ${escapeHtml(todo.text)}
-            </span>
-            <button
-              type="button"
-              data-delete-todo="${todo.id}"
-              title="Hapus tugas"
-              class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-0.5 transition-opacity cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-          </li>
-        `
-          )
+          .map((todo) => {
+            const tag = todo.tag || 'Admin';
+            const color = PUNCH_TAGS[tag] || '#8E8B84';
+            return `
+              <li class="group flex items-start gap-2.5 px-2.5 py-2 rounded-[4px] bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.04] transition-colors animate-fade">
+                <input
+                  type="checkbox"
+                  class="studio-check mt-0.5"
+                  data-todo-id="${todo.id}"
+                  ${todo.done ? 'checked' : ''}
+                />
+                <div class="flex-1 min-w-0">
+                  <p class="text-[12.5px] leading-snug break-words ${todo.done ? 'line-through text-ash/55' : 'text-alabaster'}">
+                    ${escapeHtml(todo.text)}
+                  </p>
+                  <span class="inline-block font-mono text-[9px] mt-1 px-1.5 py-0.2 rounded-[2px] border border-white/[0.08]" style="color:${color}; background-color:${color}18">
+                    [${tag}]
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-delete-todo="${todo.id}"
+                  title="Delete item"
+                  class="opacity-0 group-hover:opacity-100 text-ash hover:text-red-400 p-0.5 transition-opacity cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </li>
+            `;
+          })
           .join('');
 
         renderGlance();
@@ -992,6 +1066,7 @@
         state.todos.unshift({
           id: 't_' + Date.now(),
           text,
+          tag: state.activeTag || 'DED',
           done: false,
         });
         input.value = '';
@@ -1013,8 +1088,7 @@
       document.getElementById('todo-list').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-delete-todo]');
         if (!btn) return;
-        const id = btn.getAttribute('data-delete-todo');
-        state.todos = state.todos.filter((t) => t.id !== id);
+        state.todos = state.todos.filter((t) => t.id !== btn.getAttribute('data-delete-todo'));
         saveState();
         renderTodos();
       });
@@ -1025,31 +1099,29 @@
         if (state.todos.length !== before) {
           saveState();
           renderTodos();
-          showToast('Completed tasks cleared');
+          showToast('COMPLETED ITEMS CLEARED');
         }
       });
 
       /* =====================================================================
-       * 3. SCHEDULE / TIME-BLOCKING
+       * 3. SITE & STUDIO SCHEDULE
        * ===================================================================== */
       function renderSchedules() {
         const key = toDateKey(selectedSchedDate);
         const isToday = key === toDateKey(new Date());
-
-        const dateLabel = isToday
+        document.getElementById('sched-date-label').textContent = isToday
           ? 'Today'
-          : `${selectedSchedDate.getDate()} ${MONTH_SHORT[selectedSchedDate.getMonth()]} ${selectedSchedDate.getFullYear()}`;
-        document.getElementById('sched-date-label').textContent = dateLabel;
+          : `${String(selectedSchedDate.getDate()).padStart(2, '0')} ${MONTH_TITLE[selectedSchedDate.getMonth()]} ${selectedSchedDate.getFullYear()}`;
 
         const items = state.schedules
           .filter((s) => s.repeat === 'Daily' || s.date === key)
           .sort((a, b) => a.time.localeCompare(b.time));
 
-        document.getElementById('sched-count-label').textContent = `${items.length} activit${items.length === 1 ? 'y' : 'ies'}`;
+        document.getElementById('sched-count-label').textContent = `${items.length} block${items.length === 1 ? '' : 's'}`;
 
         const listEl = document.getElementById('schedule-list');
         if (items.length === 0) {
-          listEl.innerHTML = `<p class="text-[12px] text-stoneMuted italic py-6 text-center">No activities planned for this day.</p>`;
+          listEl.innerHTML = `<p class="font-mono text-[11px] text-ash/80 py-6 text-center">No blocks scheduled.</p>`;
           renderGlance();
           return;
         }
@@ -1057,26 +1129,26 @@
         listEl.innerHTML = items
           .map(
             (item) => `
-          <div class="group flex items-center gap-3 p-2.5 rounded-xl bg-parchment/55 hover:bg-parchment border border-transparent hover:border-borderWarm transition-all animate-fade">
-            <span class="font-serif text-[13px] font-semibold text-earth w-12 flex-shrink-0">
-              ${escapeHtml(item.time)}
-            </span>
-            <div class="flex-1 min-w-0">
-              <p class="text-[13px] text-charcoal font-medium truncate">${escapeHtml(item.activity)}</p>
-              <p class="text-[10px] text-stoneMuted">
-                ${item.repeat}${item.reminder > 0 ? ` · ${item.reminder}m before` : ''}
-              </p>
+            <div class="group flex items-center gap-3 px-2.5 py-2 rounded-[4px] bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.05] transition-colors animate-fade">
+              <span class="font-mono text-[12px] font-semibold text-brass w-11 flex-shrink-0">
+                ${escapeHtml(item.time)}
+              </span>
+              <div class="flex-1 min-w-0">
+                <p class="text-[12.5px] text-alabaster font-medium truncate">${escapeHtml(item.activity)}</p>
+                <p class="font-mono text-[9.5px] text-ash">
+                  ${item.repeat}${item.reminder > 0 ? ` · ${item.reminder}m alert` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                data-delete-sched="${item.id}"
+                title="Delete schedule"
+                class="opacity-0 group-hover:opacity-100 text-ash hover:text-red-400 p-0.5 transition-opacity cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
             </div>
-            <button
-              type="button"
-              data-delete-sched="${item.id}"
-              title="Hapus jadwal"
-              class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-1 transition-opacity cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </button>
-          </div>
-        `
+          `
           )
           .join('');
 
@@ -1093,6 +1165,10 @@
 
         if (!time || !activity) return;
 
+        if (reminder > 0 && 'Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
+        }
+
         state.schedules.push({
           id: 's_' + Date.now(),
           date: toDateKey(selectedSchedDate),
@@ -1105,14 +1181,13 @@
         activityInput.value = '';
         saveState();
         renderSchedules();
-        showToast('Schedule added');
+        showToast('SCHEDULE BLOCK ADDED');
       });
 
       document.getElementById('schedule-list').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-delete-sched]');
         if (!btn) return;
-        const id = btn.getAttribute('data-delete-sched');
-        state.schedules = state.schedules.filter((s) => s.id !== id);
+        state.schedules = state.schedules.filter((s) => s.id !== btn.getAttribute('data-delete-sched'));
         saveState();
         renderSchedules();
       });
@@ -1121,29 +1196,26 @@
         selectedSchedDate.setDate(selectedSchedDate.getDate() - 1);
         renderSchedules();
       });
-
       document.getElementById('sched-next-btn').addEventListener('click', () => {
         selectedSchedDate.setDate(selectedSchedDate.getDate() + 1);
         renderSchedules();
       });
-
       document.getElementById('sched-today-btn').addEventListener('click', () => {
         selectedSchedDate = new Date();
         renderSchedules();
       });
 
-      /* Browser Notifications API for Schedule Reminders */
       document.getElementById('notif-perm-btn').addEventListener('click', () => {
         if (!('Notification' in window)) {
-          showToast('Browser does not support notifications');
+          showToast('NOTIFICATIONS UNSUPPORTED');
           return;
         }
         Notification.requestPermission().then((perm) => {
           if (perm === 'granted') {
-            showToast('Schedule reminders enabled');
-            document.getElementById('notif-icon').classList.add('text-earth');
+            showToast('REMINDERS ENABLED');
+            document.getElementById('notif-icon').classList.add('text-brass');
           } else {
-            showToast('Notifications blocked by browser');
+            showToast('NOTIFICATIONS BLOCKED');
           }
         });
       });
@@ -1161,15 +1233,15 @@
           const notifKey = `${nowKey}_${s.id}`;
           if (nowMin === triggerMin && !notifiedIdsToday.has(notifKey)) {
             notifiedIdsToday.add(notifKey);
-            new Notification('Upcoming Schedule', {
-              body: `${s.activity} at ${s.time} (in ${s.reminder} min)`,
+            new Notification('Studio Schedule Reminder', {
+              body: `${s.activity} at ${s.time} (in ${s.reminder}m)`,
             });
           }
         });
       }
 
       /* =====================================================================
-       * 4. NOTES & SUMMARY (MULTI-TAB LINED PAPER)
+       * 4. DESIGN NOTES / SPEC LOG (DOT-GRID SKETCHBOOK)
        * ===================================================================== */
       function getActiveNote() {
         let note = state.notes.find((n) => n.id === state.activeNoteId);
@@ -1180,7 +1252,7 @@
         return note;
       }
 
-      function updateNoteStats(text) {
+      function updateWordCount(text) {
         const words = text.trim() ? text.trim().split(/\s+/).length : 0;
         document.getElementById('note-word-count').textContent = `${words} word${words === 1 ? '' : 's'}`;
       }
@@ -1193,24 +1265,24 @@
           .map((n) => {
             const isActive = n.id === activeNote.id;
             return `
-            <button
-              type="button"
-              data-note-tab="${n.id}"
-              class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                isActive
-                  ? 'bg-earth/12 text-earth border border-earth/30'
-                  : 'text-stoneMuted hover:bg-parchment hover:text-charcoal border border-transparent'
-              }"
-            >
-              ${escapeHtml(n.title || 'Untitled')}
-            </button>
-          `;
+              <button
+                type="button"
+                data-note-tab="${n.id}"
+                class="font-mono text-[10px] px-2.5 py-1 rounded-[3px] whitespace-nowrap transition-colors cursor-pointer border ${
+                  isActive
+                    ? 'bg-blueprint-soft text-blueprint border-blueprint/40'
+                    : 'text-ash border-transparent hover:bg-white/[0.06] hover:text-alabaster'
+                }"
+              >
+                ${escapeHtml(n.title || 'Untitled')}
+              </button>
+            `;
           })
           .join('');
 
         document.getElementById('note-title-input').value = activeNote.title;
         document.getElementById('note-textarea').value = activeNote.content;
-        updateNoteStats(activeNote.content);
+        updateWordCount(activeNote.content);
         document.getElementById('note-edited-time').textContent = formatEditedTimestamp(activeNote.updatedAt);
       }
 
@@ -1224,13 +1296,12 @@
 
       document.getElementById('note-add-tab-btn').addEventListener('click', () => {
         const newId = 'n_' + Date.now();
-        const newNote = {
+        state.notes.push({
           id: newId,
-          title: `Note ${state.notes.length + 1}`,
+          title: `Log ${state.notes.length + 1}`,
           content: '',
           updatedAt: new Date().toISOString(),
-        };
-        state.notes.push(newNote);
+        });
         state.activeNoteId = newId;
         saveState();
         renderNotes();
@@ -1239,20 +1310,19 @@
 
       document.getElementById('note-del-tab-btn').addEventListener('click', () => {
         if (state.notes.length <= 1) {
-          // Clear instead of deleting the last remaining note
           const note = getActiveNote();
           note.content = '';
           note.updatedAt = new Date().toISOString();
           saveState();
           renderNotes();
-          showToast('Note cleared');
+          showToast('SPEC LOG CLEARED');
           return;
         }
         state.notes = state.notes.filter((n) => n.id !== state.activeNoteId);
         state.activeNoteId = state.notes[0].id;
         saveState();
         renderNotes();
-        showToast('Note tab deleted');
+        showToast('TAB DELETED');
       });
 
       document.getElementById('note-title-input').addEventListener('input', (e) => {
@@ -1260,9 +1330,8 @@
         note.title = e.target.value;
         note.updatedAt = new Date().toISOString();
         saveState();
-        // Update active tab pill text softly without losing input focus
-        const activeTabBtn = document.querySelector(`[data-note-tab="${note.id}"]`);
-        if (activeTabBtn) activeTabBtn.textContent = note.title || 'Untitled';
+        const activeBtn = document.querySelector(`[data-note-tab="${note.id}"]`);
+        if (activeBtn) activeBtn.textContent = note.title || 'Untitled';
         document.getElementById('note-edited-time').textContent = formatEditedTimestamp(note.updatedAt);
       });
 
@@ -1270,7 +1339,7 @@
         const note = getActiveNote();
         note.content = e.target.value;
         note.updatedAt = new Date().toISOString();
-        updateNoteStats(note.content);
+        updateWordCount(note.content);
         document.getElementById('note-edited-time').textContent = formatEditedTimestamp(note.updatedAt);
         saveState();
       });
@@ -1280,17 +1349,36 @@
        * ===================================================================== */
       function renderCategoryLegend() {
         const container = document.getElementById('category-legend');
+        const currentCat = document.getElementById('event-cat-select').value;
         container.innerHTML = Object.entries(EVENT_CATEGORIES)
-          .map(
-            ([name, color]) => `
-          <span class="inline-flex items-center gap-1.5 text-[10px] font-medium text-stoneMuted">
-            <span class="w-2 h-2 rounded-full" style="background-color:${color}"></span>
-            ${name}
-          </span>
-        `
-          )
+          .map(([name, color]) => {
+            const active = name === currentCat;
+            return `
+              <button
+                type="button"
+                data-pick-cat="${name}"
+                class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] font-mono text-[9.5px] transition-colors cursor-pointer border ${
+                  active
+                    ? 'bg-white/[0.09] text-alabaster border-white/20'
+                    : 'text-ash border-white/[0.06] hover:bg-white/[0.04] hover:text-alabaster'
+                }"
+              >
+                <span class="w-1.5 h-1.5 rounded-full" style="background-color:${color}"></span>
+                ${name}
+              </button>
+            `;
+          })
           .join('');
       }
+
+      document.getElementById('category-legend').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pick-cat]');
+        if (!btn) return;
+        document.getElementById('event-cat-select').value = btn.getAttribute('data-pick-cat');
+        renderCategoryLegend();
+      });
+
+      document.getElementById('event-cat-select').addEventListener('change', renderCategoryLegend);
 
       function eventsOnDate(dateKey) {
         return state.events.filter((ev) => {
@@ -1301,27 +1389,23 @@
       }
 
       function renderCalendar() {
-        document.getElementById('cal-month-title').textContent = `${MONTH_NAMES[viewCalMonth]} ${viewCalYear}`;
-
+        document.getElementById('cal-month-title').textContent = `${MONTH_SHORT[viewCalMonth]} ${viewCalYear}`;
         const grid = document.getElementById('cal-grid');
         grid.innerHTML = '';
 
-        // Monday-first offset
-        const firstDayOfMonth = new Date(viewCalYear, viewCalMonth, 1);
-        const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+        const firstDay = new Date(viewCalYear, viewCalMonth, 1);
+        const startOffset = (firstDay.getDay() + 6) % 7;
         const daysInMonth = new Date(viewCalYear, viewCalMonth + 1, 0).getDate();
-        const daysInPrevMonth = new Date(viewCalYear, viewCalMonth, 0).getDate();
+        const daysInPrev = new Date(viewCalYear, viewCalMonth, 0).getDate();
 
         const todayStr = toDateKey(new Date());
         const selectedStr = toDateKey(selectedCalDate);
 
-        // Total 42 cells (6 rows x 7 cols) for stable layout
         for (let i = 0; i < 42; i++) {
           let cellDate;
           let isCurrentMonth = true;
-
           if (i < startOffset) {
-            cellDate = new Date(viewCalYear, viewCalMonth - 1, daysInPrevMonth - startOffset + i + 1);
+            cellDate = new Date(viewCalYear, viewCalMonth - 1, daysInPrev - startOffset + i + 1);
             isCurrentMonth = false;
           } else if (i >= startOffset + daysInMonth) {
             cellDate = new Date(viewCalYear, viewCalMonth + 1, i - startOffset - daysInMonth + 1);
@@ -1337,31 +1421,30 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `relative mx-auto w-8 h-8 rounded-xl text-[12px] flex flex-col items-center justify-center transition-all cursor-pointer ${
+          btn.className = `relative mx-auto w-8 h-8 rounded-[4px] text-[11px] flex flex-col items-center justify-center transition-colors cursor-pointer ${
             isSelected
-              ? 'bg-earth text-cream font-semibold shadow-sm'
+              ? 'bg-brass text-obsidian font-semibold'
               : isToday
-              ? 'bg-parchment text-earth font-semibold border border-earth/35'
+              ? 'bg-white/[0.06] text-brass font-semibold border border-brass/50'
               : isCurrentMonth
-              ? 'text-charcoal hover:bg-parchment/80'
-              : 'text-stoneMuted/45 hover:bg-parchment/40'
+              ? 'text-alabaster/90 hover:bg-white/[0.07]'
+              : 'text-ash/30 hover:bg-white/[0.03]'
           }`;
 
-          const numSpan = document.createElement('span');
-          numSpan.textContent = cellDate.getDate();
-          btn.appendChild(numSpan);
+          const num = document.createElement('span');
+          num.textContent = cellDate.getDate();
+          btn.appendChild(num);
 
-          // Category indicator dots
           if (dayEvents.length > 0) {
-            const dotsWrap = document.createElement('span');
-            dotsWrap.className = 'flex items-center gap-[2px] mt-[1px] absolute bottom-[3px]';
+            const dots = document.createElement('span');
+            dots.className = 'flex items-center gap-[2px] absolute bottom-[3px]';
             dayEvents.slice(0, 3).forEach((ev) => {
               const dot = document.createElement('span');
               dot.className = 'w-1 h-1 rounded-full';
-              dot.style.backgroundColor = isSelected ? '#F6F4EF' : (EVENT_CATEGORIES[ev.category] || '#7A5230');
-              dotsWrap.appendChild(dot);
+              dot.style.backgroundColor = isSelected ? '#0C0D0F' : (EVENT_CATEGORIES[ev.category] || '#C49A6C');
+              dots.appendChild(dot);
             });
-            btn.appendChild(dotsWrap);
+            btn.appendChild(dots);
           }
 
           btn.addEventListener('click', () => {
@@ -1384,40 +1467,40 @@
       function renderSelectedEvents() {
         const key = toDateKey(selectedCalDate);
         const isToday = key === toDateKey(new Date());
-        document.getElementById('selected-events-heading').textContent = isToday ? 'TODAY' : 'SELECTED DAY';
-        document.getElementById('selected-events-date-label').textContent = `${selectedCalDate.getDate()} ${MONTH_SHORT[selectedCalDate.getMonth()]}`;
+        document.getElementById('selected-events-heading').textContent = isToday ? 'TODAY EVENTS' : 'SELECTED DAY EVENTS';
+        document.getElementById('selected-events-date-label').textContent = `${String(selectedCalDate.getDate()).padStart(2, '0')} ${MONTH_SHORT[selectedCalDate.getMonth()]}`;
 
         const items = eventsOnDate(key);
         const container = document.getElementById('selected-events-list');
 
         if (items.length === 0) {
-          container.innerHTML = `<p class="text-[11px] text-stoneMuted italic py-2">No events on this day.</p>`;
+          container.innerHTML = `<p class="font-mono text-[10.5px] text-ash/80 py-2">No events on this date.</p>`;
           renderGlance();
           return;
         }
 
         container.innerHTML = items
           .map((ev) => {
-            const color = EVENT_CATEGORIES[ev.category] || '#7A5230';
+            const color = EVENT_CATEGORIES[ev.category] || '#C49A6C';
             return `
-            <div class="group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-parchment/60 hover:bg-parchment transition-colors animate-fade">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color:${color}"></span>
-                <div class="min-w-0">
-                  <p class="text-[12px] text-charcoal font-medium truncate">${escapeHtml(ev.name)}</p>
-                  <p class="text-[10px] text-stoneMuted">${ev.category}</p>
+              <div class="group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[4px] bg-white/[0.025] hover:bg-white/[0.06] border border-white/[0.05] transition-colors animate-fade">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color:${color}"></span>
+                  <div class="min-w-0">
+                    <p class="text-[12px] text-alabaster font-medium truncate">${escapeHtml(ev.name)}</p>
+                    <p class="font-mono text-[9px] text-ash">${ev.category}</p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  data-delete-event="${ev.id}"
+                  title="Delete event"
+                  class="opacity-0 group-hover:opacity-100 text-ash hover:text-red-400 p-0.5 transition-opacity cursor-pointer"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
               </div>
-              <button
-                type="button"
-                data-delete-event="${ev.id}"
-                title="Hapus event"
-                class="opacity-0 group-hover:opacity-100 text-stoneMuted hover:text-red-700 p-0.5 transition-opacity cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-              </button>
-            </div>
-          `;
+            `;
           })
           .join('');
 
@@ -1447,14 +1530,13 @@
         saveState();
         renderCalendar();
         renderSelectedEvents();
-        showToast('Event added');
+        showToast('EVENT ADDED');
       });
 
       document.getElementById('selected-events-list').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-delete-event]');
         if (!btn) return;
-        const id = btn.getAttribute('data-delete-event');
-        state.events = state.events.filter((ev) => ev.id !== id);
+        state.events = state.events.filter((ev) => ev.id !== btn.getAttribute('data-delete-event'));
         saveState();
         renderCalendar();
         renderSelectedEvents();
@@ -1489,24 +1571,15 @@
         renderSelectedEvents();
       });
 
-      /* Escape HTML to prevent XSS in dynamic strings */
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
       /* =====================================================================
-       * BOOTSTRAP
+       * INIT
        * ===================================================================== */
       function init() {
         const initDate = toDateKey(selectedCalDate);
         document.getElementById('event-start-input').value = initDate;
         document.getElementById('event-end-input').value = initDate;
 
+        renderTagBar();
         renderCategoryLegend();
         renderQuote();
         renderTodos();
